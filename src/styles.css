@@ -339,3 +339,9 @@
 .challenge-album>p{margin:4px 0 0;color:#C6B5A2;font-size:9px;line-height:1.8}
 @media(max-width:650px){.challenge-album{width:calc(100% - 28px);padding:17px 15px;margin-bottom:30px}.challenge-album-heading{font-size:8px}.challenge-album-grid{gap:13px 12px}.challenge-album-item strong{font-size:14px}.challenge-album>p{font-size:8px}}
 
+/* PHASE 20 — CAMERA CONFIG SHARING */
+.camera-config-share{display:flex;justify-content:flex-end;width:min(900px,calc(100% - 36px));margin:0 auto 12px}
+.camera-config-share button{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(121,84,61,.35);background:#E9DDC9;color:#79543D;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.08em;cursor:pointer}
+.camera-config-share button:focus-visible{outline:2px solid #D98A45;outline-offset:3px}
+@media(max-width:650px){.camera-config-share{width:calc(100% - 28px);margin-bottom:8px}.camera-config-share button{min-height:38px;font-size:7px;padding:8px 10px}}
+
