@@ -23,6 +23,9 @@ export interface PhotoRecord {
   cameraId: string
   capturedAt: string
   filter: FilterId
+  grainLevel?: number
+  dateStamp?: boolean
+  flashEnabled?: boolean
   image: Blob
   sourceCameraId?: string
   sourceCameraName?: string
