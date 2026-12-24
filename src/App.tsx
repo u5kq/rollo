@@ -50,6 +50,7 @@ function App() {
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [cameraError, setCameraError] = useState('')
   const [captureFlash, setCaptureFlash] = useState(false)
+  const [filmAdvance, setFilmAdvance] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState<FilterId>('CLASSIC')
   const [capturing, setCapturing] = useState(false)
   const [clock, setClock] = useState(Date.now())
@@ -151,7 +152,29 @@ function App() {
     }
     setCapturing(true)
     setCaptureFlash(true)
+    setFilmAdvance(true)
     try {
+      // Short, locally generated shutter tone; no audio file or network request.
+      try {
+        const AudioContextClass = window.AudioContext
+        if (AudioContextClass) {
+          const audio = new AudioContextClass()
+          const oscillator = audio.createOscillator()
+          const gain = audio.createGain()
+          oscillator.type = 'triangle'
+          oscillator.frequency.setValueAtTime(1500, audio.currentTime)
+          oscillator.frequency.exponentialRampToValueAtTime(420, audio.currentTime + 0.075)
+          gain.gain.setValueAtTime(0.0001, audio.currentTime)
+          gain.gain.exponentialRampToValueAtTime(0.055, audio.currentTime + 0.008)
+          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.09)
+          oscillator.connect(gain)
+          gain.connect(audio.destination)
+          oscillator.start()
+          oscillator.stop(audio.currentTime + 0.095)
+          window.setTimeout(() => { void audio.close() }, 180)
+        }
+      } catch { /* Audio feedback is optional; capture must still work. */ }
+      try { navigator.vibrate?.(18) } catch { /* Haptics are optional. */ }
       const canvas = document.createElement('canvas')
       canvas.width = video.videoWidth
       canvas.height = video.videoHeight
@@ -175,6 +198,7 @@ function App() {
       setCameraError('写真を保存できませんでした。端末の空き容量を確認してください。')
     } finally {
       window.setTimeout(() => setCaptureFlash(false), 140)
+      window.setTimeout(() => setFilmAdvance(false), 430)
       setCapturing(false)
     }
   }
@@ -462,7 +486,7 @@ function App() {
           <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
           <span className="shoot-counter">{String(frameCount).padStart(2, '0')}<i> / {activeCamera.frameLimit}</i></span>
         </header>
-        <div className="viewfinder-wrap">
+        <div className={filmAdvance ? "viewfinder-wrap film-advance" : "viewfinder-wrap"}>
           {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
             <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE · 撮影の準備</p><button className="primary-button" onClick={startCamera}>カメラを起動 · START CAMERA <ArrowRight size={15} /></button></div>
           )}
@@ -486,7 +510,7 @@ function App() {
             <button className={isFull ? 'shutter-button disabled' : 'shutter-button'} onClick={capturePhoto} disabled={!stream || isFull || capturing} aria-label="撮影する / Take photo"><span /></button>
             <span className="shutter-hint">{isFull ? '現像の準備ができました · READY TO DEVELOP' : 'タップして撮影 · TAP TO CAPTURE'}</span>
           </div>
-          {isFull && <button className="primary-button develop-button" onClick={beginDeveloping}>Start developing <ArrowRight size={16} /></button>}
+          {isFull && <button className="primary-button develop-button" onClick={beginDeveloping}>現像を開始 · START DEVELOPING <ArrowRight size={16} /></button>}
           <p className="no-preview-note"><Film size={13} /> 写真は現像後に確認できます。 · PHOTOS STAY HIDDEN UNTIL DEVELOPED.</p>
         </div>
       </main>
