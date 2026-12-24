@@ -270,3 +270,27 @@
 @keyframes reveal-photo-in{from{opacity:0;transform:translateY(16px) scale(.985);filter:brightness(.7)}to{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
 @media(max-width:650px){.reveal-heading{padding-top:44px;padding-bottom:32px}.reveal-seal{width:58px;height:58px;margin-bottom:22px}.reveal-meta{font-size:6px;gap:8px 12px}.reveal-subtitle{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){.reveal-seal,.reveal-heading>.eyebrow,.reveal-heading h1{animation:none}.reveal-grid .album-photo{opacity:1;animation:none}}
+
+
+/* PHASE 17 — PERSONAL ALBUM COVER */
+.album-cover{width:min(780px,calc(100% - 40px));margin:0 auto 38px;padding:18px;background:#E9DDC9;border:1px solid rgba(121,84,61,.22);color:#29231F;box-shadow:0 16px 42px rgba(41,35,31,.09)}
+.album-cover-image{position:relative;aspect-ratio:16/9;overflow:hidden;background:#C9B59C}
+.album-cover-image>img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78) sepia(.12)}
+.album-cover-image:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(41,35,31,.36),transparent 58%,rgba(41,35,31,.2));pointer-events:none}
+.album-cover-mark{position:absolute;z-index:1;left:22px;top:18px;color:#FFF7E9;font-family:Georgia,serif;font-size:28px;letter-spacing:.08em;line-height:.9;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.album-cover-mark i{display:inline-block;margin-top:8px;font-family:'DM Mono',monospace;font-size:7px;font-style:normal;letter-spacing:.2em}
+.album-cover-index{position:absolute;z-index:1;right:17px;bottom:14px;color:#FFF7E9;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.16em}
+.album-cover-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#79543D}
+.album-cover-placeholder span{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.2em}
+.album-cover-details{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:21px 4px 16px}
+.album-cover-details .eyebrow{font-size:7px;letter-spacing:.14em;color:#79543D}
+.album-cover-details h2{margin:9px 0 5px;font-family:Georgia,serif;font-size:clamp(23px,4vw,34px);font-weight:400;letter-spacing:-.03em}
+.album-cover-details p{margin:0;color:#79543D;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em}
+.album-cover-stats{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.album-cover-stats strong{font-family:Georgia,serif;font-size:39px;font-weight:400;line-height:1}
+.album-cover-stats span{font-family:'DM Mono',monospace;font-size:7px;line-height:1.5;letter-spacing:.1em;color:#79543D}
+.album-cover-filters{display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid rgba(121,84,61,.25);padding:11px 4px 2px}
+.album-cover-filters span{padding:5px 8px;border:1px solid rgba(121,84,61,.3);font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.08em;color:#79543D}
+.album-cover-filters b{margin-left:5px;color:#29231F;font-weight:600}
+@media(max-width:650px){.album-cover{width:calc(100% - 28px);padding:11px;margin-bottom:28px}.album-cover-image{aspect-ratio:4/3}.album-cover-mark{left:14px;top:13px;font-size:23px}.album-cover-index{right:12px;bottom:10px;font-size:7px}.album-cover-details{padding:16px 3px 13px;gap:10px}.album-cover-details h2{font-size:23px}.album-cover-details .eyebrow{font-size:6px}.album-cover-stats strong{font-size:32px}.album-cover-stats span{font-size:6px}.album-cover-filters{gap:5px}.album-cover-filters span{font-size:6px;padding:5px 6px}}
+@media(prefers-reduced-motion:reduce){.album-cover-image>img{transition:none}}
