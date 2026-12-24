@@ -12,6 +12,8 @@ export interface CameraRecord {
   challengeEnabled: boolean
   liveWallEnabled: boolean
   createdAt: string
+  developStartedAt?: string
+  developedAt?: string
 }
 
 export interface PhotoRecord {
@@ -33,6 +35,10 @@ class RolloDatabase extends Dexie {
     })
     this.version(2).stores({
       cameras: 'id, createdAt, name',
+      photos: 'id, cameraId, capturedAt',
+    })
+    this.version(3).stores({
+      cameras: 'id, createdAt, name, developStartedAt, developedAt',
       photos: 'id, cameraId, capturedAt',
     })
   }
