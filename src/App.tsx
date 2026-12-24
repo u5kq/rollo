@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, LockKeyhole, Plus, Sparkles, Users, X, Images, Settings, Camera, Wifi, Heart, Grid2X2 } from 'lucide-react'
 import JSZip from 'jszip'
 import LiveRoom from './LiveRoom'
+import LiveWallTab from './LiveWallTab'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -581,6 +582,7 @@ function App() {
     }
   }
 
+  if (new URLSearchParams(window.location.search).get('live-wall') === '1') return <LiveWallTab />
   if (showLiveWall) return <LiveRoom onClose={() => setShowLiveWall(false)} />
   if (activeCamera) {
     const personalThemes = (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).slice(0, 3)
