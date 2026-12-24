@@ -1,0 +1,11 @@
+name = "rollo-room"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[[durable_objects.bindings]]
+name = "ROLLO_ROOMS"
+class_name = "RolloRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RolloRoom"]
