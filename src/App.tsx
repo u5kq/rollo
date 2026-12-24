@@ -518,14 +518,20 @@ function App() {
       return (
         <main className="album-screen">
           <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> PHOTOS</i></span></header>
-          <section className="album-heading"><span className="eyebrow">THE WAIT WAS WORTH IT</span><h1>Your memories,<br /><em>revealed.</em></h1><p>Developed {new Date(activeCamera.developedAt).toLocaleString()}</p></section>
+          <section className="album-heading reveal-heading">
+            <div className="reveal-seal"><Film size={25} strokeWidth={1.2} /><span>ROLLO</span></div>
+            <span className="eyebrow">THE WAIT IS OVER · 現像が完了しました</span>
+            <h1>Your memories,<br /><em>are here.</em></h1>
+            <p className="reveal-subtitle">一枚ずつ、あの日の思い出を。<br /><span>Every frame holds a moment worth keeping.</span></p>
+            <div className="reveal-meta"><span>{albumPhotos.length} PHOTOGRAPHS · 写真</span><span>DEVELOPED {new Date(activeCamera.developedAt).toLocaleString()}</span></div>
+          </section>
           <div className="album-toolbar">
             <label><span>SORT</span><select value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
             <div className="album-toolbar-actions"><div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? 'PREPARING…' : 'EXPORT ZIP'}</button></div>
           </div>
           {exportMessage && <p className="album-export-message" role="status">{exportMessage}</p>}
-          <div className={albumLayout === 'grid' ? 'album-grid' : 'album-grid film-layout'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} onClick={() => setSelectedPhotoIndex(index)} aria-label={`Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span>{photo.sourceCameraName && <span>{photo.sourceCameraName}</span>}</span></button>)}</div>
-          {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
+          <div className={albumLayout === 'grid' ? 'album-grid reveal-grid' : 'album-grid film-layout reveal-grid'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} style={{ animationDelay: `${Math.min(index, 12) * 75}ms` }} onClick={() => setSelectedPhotoIndex(index)} aria-label={`写真 ${index + 1} を開く / Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span>{photo.sourceCameraName && <span>{photo.sourceCameraName}</span>}</span></button>)}</div>
+          {albumPhotos.length === 0 && <p className="album-empty">このフィルムには写真がありません。 · NO PHOTOGRAPHS IN THIS ROLL.</p>}
           <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
           {selectedPhoto && <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Photo detail" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPhotoIndex(null) }}>
             <div className="photo-viewer-top"><button onClick={() => setSelectedPhotoIndex(null)} aria-label="Close photo"><X size={20} /></button><span>FRAME {String(selectedPhotoIndex! + 1).padStart(2, '0')} / {String(orderedPhotos.length).padStart(2, '0')}</span><button onClick={() => downloadPhoto(selectedPhoto, selectedPhotoIndex!)} aria-label="Download photo"><Download size={18} /></button></div>
