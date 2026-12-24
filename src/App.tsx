@@ -522,7 +522,7 @@ function App() {
       const albumDateStart = albumDates.length ? new Date(Math.min(...albumDates)).toLocaleDateString() : '—'
       const albumDateEnd = albumDates.length ? new Date(Math.max(...albumDates)).toLocaleDateString() : '—'
       const filterSummary = orderedPhotos.reduce<Record<string, number>>((summary, photo) => { summary[photo.filter] = (summary[photo.filter] ?? 0) + 1; return summary }, {})
-      const coverPhoto = orderedPhotos[0]
+      const coverPhoto = albumPhotos[0]
       const downloadPhoto = (photo: PhotoRecord & { previewUrl: string }, index: number) => {
         const link = document.createElement('a')
         link.href = photo.previewUrl
@@ -531,7 +531,7 @@ function App() {
       }
       return (
         <main className="album-screen">
-          <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> PHOTOS</i></span></header>
+          <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> 枚 · PHOTOS</i></span></header>
           <section className="album-heading reveal-heading">
             <div className="reveal-seal"><Film size={25} strokeWidth={1.2} /><span>ROLLO</span></div>
             <span className="eyebrow">THE WAIT IS OVER · 現像が完了しました</span>
@@ -552,17 +552,17 @@ function App() {
             <div className="album-cover-filters">{Object.entries(filterSummary).map(([filter, count]) => <span key={filter}>{filter} <b>{count}</b></span>)}</div>
           </section>
           <div className="album-toolbar">
-            <label><span>SORT</span><select value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
-            <div className="album-toolbar-actions"><div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? 'PREPARING…' : 'EXPORT ZIP'}</button></div>
+            <label><span>SORT · 並び順</span><select aria-label="写真の並び順 / Photo order" value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">古い順 · Oldest</option><option value="newest">新しい順 · Newest</option></select></label>
+            <div className="album-toolbar-actions"><div className="album-layout-switch" role="group" aria-label="アルバム表示 / Album view"><button type="button" className={albumLayout === 'grid' ? 'active' : ''} aria-pressed={albumLayout === 'grid'} onClick={() => setAlbumLayout('grid')}><Images size={12} /> GRID · 一覧</button><button type="button" className={albumLayout === 'film' ? 'active' : ''} aria-pressed={albumLayout === 'film'} onClick={() => setAlbumLayout('film')}><Film size={12} /> FILM · フィルム</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? '準備中 · PREPARING…' : 'ZIPを書き出す · EXPORT'}</button></div>
           </div>
           {exportMessage && <p className="album-export-message" role="status">{exportMessage}</p>}
-          <div className={albumLayout === 'grid' ? 'album-grid reveal-grid' : 'album-grid film-layout reveal-grid'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} style={{ animationDelay: `${Math.min(index, 12) * 75}ms` }} onClick={() => setSelectedPhotoIndex(index)} aria-label={`写真 ${index + 1} を開く / Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span>{photo.sourceCameraName && <span>{photo.sourceCameraName}</span>}</span></button>)}</div>
+          <div className={albumLayout === 'grid' ? 'album-grid reveal-grid' : 'album-grid film-layout reveal-grid'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} style={{ animationDelay: `${Math.min(index, 12) * 75}ms` }} onClick={() => setSelectedPhotoIndex(index)} aria-label={`写真 ${index + 1} を開く / Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} loading="lazy" decoding="async" /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString('ja-JP')}</span>{photo.sourceCameraName && <span>{photo.sourceCameraName}</span>}</span></button>)}</div>
           {albumPhotos.length === 0 && <p className="album-empty">このフィルムには写真がありません。 · NO PHOTOGRAPHS IN THIS ROLL.</p>}
           <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
           {selectedPhoto && <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Photo detail" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPhotoIndex(null) }}>
             <div className="photo-viewer-top"><button onClick={() => setSelectedPhotoIndex(null)} aria-label="Close photo"><X size={20} /></button><span>FRAME {String(selectedPhotoIndex! + 1).padStart(2, '0')} / {String(orderedPhotos.length).padStart(2, '0')}</span><button onClick={() => downloadPhoto(selectedPhoto, selectedPhotoIndex!)} aria-label="Download photo"><Download size={18} /></button></div>
             <div className="photo-viewer-main"><button className="viewer-arrow" disabled={selectedPhotoIndex === 0} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.max(0, value - 1))} aria-label="Previous photo"><ChevronLeft size={24} /></button><img src={selectedPhoto.previewUrl} alt="Selected film frame" /><button className="viewer-arrow" disabled={selectedPhotoIndex === orderedPhotos.length - 1} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.min(orderedPhotos.length - 1, value + 1))} aria-label="Next photo"><ChevronRight size={24} /></button></div>
-            <div className="photo-viewer-meta"><span>{new Date(selectedPhoto.capturedAt).toLocaleString()}</span><span>{selectedPhoto.filter} FILM LOOK</span></div>
+            <div className="photo-viewer-meta"><span>撮影日時 · {new Date(selectedPhoto.capturedAt).toLocaleString('ja-JP')}</span><span>{selectedPhoto.filter} FILM LOOK · フィルター</span><span>GRAIN · 粒子 {selectedPhoto.grainLevel ?? 0}%</span><span>DATE STAMP · 日付印字 {selectedPhoto.dateStamp ? 'ON' : 'OFF'}</span><span>FLASH · フラッシュ {selectedPhoto.flashEnabled ? 'ON' : 'OFF'}</span></div>
           </div>}
         </main>
       )
