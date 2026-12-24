@@ -31,7 +31,23 @@ export default function LiveRoom({ onClose }: Props) {
   const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
   const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
 
-  function addRemoteIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const queued = pendingIceRef.current.get(peerId) || []; queued.push(candidate); pendingIceRef.current.set(peerId, queued); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushRemoteIce(peerId: string, pc: RTCPeerConnection) {\n    const queued = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of queued) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function queueOrAddIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const list = pendingIceRef.current.get(peerId) || []; list.push(candidate); pendingIceRef.current.set(peerId, list); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushIce(peerId: string, pc: RTCPeerConnection) {\n    const list = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of list) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function send(message: {type:string;to?:string;payload?:unknown}) {
+  function queueOrAddIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {
+    if (!pc.remoteDescription) {
+      const list = pendingIceRef.current.get(peerId) || []
+      list.push(candidate)
+      pendingIceRef.current.set(peerId, list)
+      return
+    }
+    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))
+  }
+
+  async function flushIce(peerId: string, pc: RTCPeerConnection) {
+    const list = pendingIceRef.current.get(peerId) || []
+    pendingIceRef.current.delete(peerId)
+    for (const candidate of list) await pc.addIceCandidate(candidate).catch(() => undefined)
+  }
+
+  function send(message: {type:string;to?:string;payload?:unknown}) {
     const socket = socketRef.current
     if (!socket || socket.readyState !== WebSocket.OPEN) throw new Error('socket_not_ready')
     socket.send(JSON.stringify(message))
@@ -106,6 +122,7 @@ export default function LiveRoom({ onClose }: Props) {
           pc.onicecandidate = e => { if (e.candidate) { try { send({type:'ice',to:peerId,payload:e.candidate.toJSON()}) } catch {/* socket may close */} } }
           pc.ondatachannel = e => attachPhotoChannel(e.channel)
           await pc.setRemoteDescription(message.payload)
+          await flushIce(peerId, pc)
           const answer = await pc.createAnswer()
           await pc.setLocalDescription(answer)
           await waitIce(pc)
