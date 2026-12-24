@@ -34,6 +34,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
   const channelsRef = useRef<RTCDataChannel[]>([])
   const currentInviteRef = useRef<HostInvite|null>(null)
   const hostPeersRef = useRef<Map<string, RTCPeerConnection>>(new Map())
+  const connectedHostPeersRef = useRef<Set<string>>(new Set())
   const wallChannelRef = useRef<BroadcastChannel|null>(null)
 
   useEffect(() => {
@@ -62,7 +63,10 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
     channelsRef.current.push(channel)
     channel.onopen = () => {
       setConnected(true)
-      if (side === 'host') setConnectedCount([...hostPeersRef.current.values()].filter(peer => peer.connectionState === 'connected').length)
+      if (side === 'host' && peerId) {
+        connectedHostPeersRef.current.add(peerId)
+        setConnectedCount(connectedHostPeersRef.current.size)
+      }
       setStatus(side === 'host' ? 'カメラ端末が接続しました。写真を待っています。' : '接続完了！カメラを開いて撮影できます。')
     }
     channel.onmessage = event => {
@@ -85,7 +89,8 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
     channel.onclose = () => {
       if (side === 'host' && peerId) {
         hostPeersRef.current.delete(peerId)
-        setConnectedCount([...hostPeersRef.current.values()].filter(peer => peer.connectionState === 'connected').length)
+        connectedHostPeersRef.current.delete(peerId)
+        setConnectedCount(connectedHostPeersRef.current.size)
       }
       setStatus('端末との接続が終了しました。')
     }
