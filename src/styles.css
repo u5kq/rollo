@@ -1027,3 +1027,71 @@ button:disabled{cursor:not-allowed;opacity:.48;transform:none!important}
  .mobile-welcome-art{grid-column:2;grid-row:1}
  .mobile-welcome-copy{grid-column:1;grid-row:1}
 }
+
+
+/* PHASE 31 — ALBUM / SETTINGS / JOIN / CONNECTED FINISH */
+.album-heading .reveal-seal{width:104px;height:104px;position:relative;overflow:hidden;border-radius:30px;background:#252321;box-shadow:0 14px 30px rgba(37,35,33,.16)}
+.album-heading .reveal-seal img{width:120%;height:120%;object-fit:contain}
+.album-heading .reveal-seal span{position:absolute;bottom:7px;font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.18em;color:#FFF7EC}
+.album-cover{position:relative;overflow:hidden;border:1px solid rgba(37,35,33,.09);border-radius:24px;background:#FFFAF3;box-shadow:0 16px 40px rgba(37,35,33,.08)}
+.album-cover-image{position:relative;min-height:240px;max-height:420px;aspect-ratio:16/9;overflow:hidden;background:#282522}
+.album-cover-image:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(25,22,19,.58))}
+.album-cover-image>img{width:100%;height:100%;object-fit:cover;display:block}
+.album-cover-mark,.album-cover-index{z-index:1}
+.album-cover-mark{font-family:'Nunito',sans-serif;font-size:clamp(28px,5vw,48px);font-weight:1000;letter-spacing:-.06em}
+.album-cover-mark i{font-family:'DM Mono',monospace;font-size:8px;font-style:normal;letter-spacing:.2em}
+.album-cover-details{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(18px,4vw,32px)}
+.album-cover-details h2{font-size:clamp(23px,4vw,34px);margin:6px 0}
+.album-cover-stats{display:flex;align-items:center;gap:9px;padding-left:18px;border-left:1px solid #E5D9CB}
+.album-cover-stats strong{font-family:'DM Mono',monospace;font-size:40px;line-height:1}
+.album-cover-stats span{font-size:8px;line-height:1.5;letter-spacing:.1em}
+.album-cover-filters{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 18px}
+.album-cover-filters span{padding:7px 10px;border-radius:99px;background:#F3ECE3;font-family:'DM Mono',monospace;font-size:8px}
+.album-toolbar{border:1px solid rgba(37,35,33,.09);border-radius:18px;background:#FFFAF3}
+.album-toolbar label>span{display:block;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.12em;margin-bottom:6px;color:#897A6D}
+.album-photo{border-radius:12px;background:#FFF9F1;border:5px solid #FFF9F1;box-shadow:0 5px 16px rgba(37,35,33,.07)}
+.album-photo-caption{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.08em}
+.album-footer{padding:30px 0;text-align:center;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.2em;color:#9A8878}
+.camera-settings{border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden}
+.camera-settings-toggle{min-height:58px;padding:0 17px}
+.settings-title{display:flex;align-items:center;gap:10px}
+.settings-title img{width:28px;height:28px;object-fit:contain}
+.camera-settings-content{padding:12px;display:grid;gap:9px}
+.camera-setting-row{padding:14px 13px;border:1px solid rgba(255,255,255,.055);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.camera-setting-row strong{font-size:11px;letter-spacing:.03em}
+.camera-setting-row small{font-size:9px;line-height:1.6}
+.grain-setting input{grid-column:1/-1;width:100%;accent-color:#F2BD43}
+.settings-note{padding:9px 5px;font-size:8px;line-height:1.7;color:#B8AA9B}
+.join-preview-card{max-width:780px;margin:18px auto 0;padding:clamp(17px,3vw,26px);display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:18px;align-items:center;border:1px solid #E6D8C7;border-radius:24px;background:linear-gradient(135deg,#FFF9F1,#F4EBDD);box-shadow:0 12px 28px rgba(37,35,33,.055)}
+.join-preview-copy h3{font-size:clamp(22px,4vw,30px);margin:6px 0}
+.join-preview-copy p{font-size:11px;line-height:1.85;color:#78695D;max-width:420px}
+.join-preview-state{display:inline-flex;margin-top:9px;padding:7px 10px;border-radius:99px;background:#F5E7C9;color:#87652B;font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.08em}
+.join-preview-art{position:relative;display:grid;justify-items:center;gap:4px;padding:10px;border-radius:18px;background:#FFFDF8}
+.join-preview-art img{width:100%;max-width:190px;max-height:150px;object-fit:contain}
+.join-preview-art small{text-align:center;font-family:'DM Mono',monospace;font-size:7px;line-height:1.6;letter-spacing:.08em;color:#A18C77}
+.connection-success-card{max-width:780px;margin:18px auto;padding:18px 22px;display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:18px;align-items:center;border:1px solid rgba(130,167,124,.3);border-radius:22px;background:linear-gradient(120deg,#F1F5EB,#FFF9F1)}
+.connection-success-card>img{width:90px;height:90px;object-fit:contain}
+.connection-success-card h2{font-size:22px;margin:5px 0}
+.connection-success-card p{font-size:10px;line-height:1.7;color:#6F7666}
+.connection-success-check{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#82A77C;color:white;font-size:21px;font-weight:900}
+@media(max-width:600px){
+ .album-cover-image{min-height:190px;aspect-ratio:4/3}
+ .album-cover-details{padding:16px;gap:10px}
+ .album-cover-stats{padding-left:12px}
+ .album-cover-stats strong{font-size:32px}
+ .album-cover-filters{padding:0 16px 15px}
+ .album-toolbar{padding:10px}
+ .album-toolbar-actions{width:100%;display:grid;gap:8px}
+ .album-layout-switch{display:flex}
+ .album-layout-switch button{flex:1}
+ .join-preview-card{grid-template-columns:minmax(0,1fr) 112px;gap:9px;padding:14px;border-radius:18px}
+ .join-preview-art{padding:5px;border-radius:13px}
+ .join-preview-art img{max-height:108px}
+ .join-preview-copy h3{font-size:18px}
+ .join-preview-copy p{font-size:9px}
+ .join-preview-state{font-size:6px;padding:6px 7px}
+ .connection-success-card{grid-template-columns:64px minmax(0,1fr);gap:11px;padding:13px}
+ .connection-success-card>img{width:64px;height:64px}
+ .connection-success-card h2{font-size:17px}
+ .connection-success-check{grid-column:2;grid-row:1;justify-self:end;width:27px;height:27px;font-size:16px}
+}
