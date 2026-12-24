@@ -8,8 +8,8 @@
   "scope": "/rollo/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF8EC",
-  "theme_color": "#FFF8EC",
+  "background_color": "#252321",
+  "theme_color": "#252321",
   "icons": [
     {
       "src": "/rollo/icons/rollo.svg",
