@@ -128,7 +128,7 @@ export default function LiveRoom({ onClose }: Props) {
         }
         if (message.type === 'answer' && message.from && message.payload) {
           const pc = peersRef.current.get(message.from)
-          if (pc) { await pc.setRemoteDescription(message.payload); await flushIce(message.from, pc) }
+          if (pc) { await pc.setRemoteDescription(message.payload as RTCSessionDescriptionInit); await flushIce(message.from, pc) }
           return
         }
         if (message.type === 'ice' && message.from && message.payload) {
