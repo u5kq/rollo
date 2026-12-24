@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Aperture, ArrowRight, Camera, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Aperture, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -32,7 +32,7 @@ function App() {
   }
   useEffect(() => { void refreshCameras() }, [])
 
-  async function createCamera(event: React.FormEvent<HTMLFormElement>) {
+  async function createCamera(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const camera: CameraRecord = {
       id: crypto.randomUUID(),
