@@ -22,6 +22,8 @@ export interface PhotoRecord {
   capturedAt: string
   filter: FilterId
   image: Blob
+  sourceCameraId?: string
+  sourceCameraName?: string
 }
 
 class RolloDatabase extends Dexie {
