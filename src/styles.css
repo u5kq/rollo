@@ -1385,3 +1385,29 @@ button,a,input,select{font-family:inherit}
  .camera-card{gap:9px;padding:11px}
  .local-tag{font-size:6px}
 }
+
+
+/* LOCAL QR PAIRING — ROLLO. */
+.local-pairing{min-height:100dvh;background:#242220;color:#fff8ed;padding:calc(18px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;font-family:'Nunito',sans-serif}
+.local-pairing-head{display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,248,237,.12);padding-bottom:18px}
+.local-pairing-head h2{font-size:20px;margin:3px 0 0;font-weight:900}
+.local-only-pill{margin-left:auto;border:1px solid rgba(242,195,79,.45);color:#f2c34f;border-radius:99px;padding:6px 9px;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.local-pairing-choice,.local-pairing-content{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 12px 20px;gap:14px}
+.local-pairing-mascot{width:112px;height:112px;object-fit:contain;margin-bottom:4px}
+.local-pairing-choice h3,.local-pairing-content h3{font-size:23px;font-weight:900;margin:0}
+.local-pairing-choice p,.local-pairing-content p{font-size:13px;line-height:1.8;color:#c7bcae;max-width:330px;margin:0 0 8px}
+.local-pairing .primary-button,.local-pairing .secondary-button{width:100%;max-width:340px;min-height:52px;border-radius:999px;font-weight:900;gap:10px}
+.local-pairing .primary-button{background:#fff4e4;color:#29231f}
+.local-pairing .secondary-button{background:transparent;color:#fff4e4;border:1px solid rgba(255,244,228,.4);display:flex;align-items:center;justify-content:center}
+.local-pairing-qr{width:min(78vw,280px);height:auto;aspect-ratio:1;background:#fff9f0;border:10px solid #fff9f0;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.local-pairing-actions{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.local-pairing-status{display:flex;align-items:center;gap:8px;color:#9fc28f;font-size:13px;font-weight:800;margin-top:8px}
+.local-pairing-foot{margin:20px auto 0;padding:13px 16px;border-radius:14px;background:#35312d;color:#f8e9d4;font-size:12px;line-height:1.7;text-align:center}
+.local-pairing-footnote{font-size:10px;line-height:1.7;color:#9f9589;text-align:center;margin:12px 8px}
+.local-pairing-error{background:#4a2e2a;color:#ffd9ce;padding:12px;border-radius:12px;font-size:12px}
+.local-scanner{position:relative;margin:20px auto;width:min(100%,420px);overflow:hidden;border-radius:24px;background:#111}
+.local-scanner video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.local-scan-frame{position:absolute;left:15%;right:15%;top:23%;height:54%;border:3px solid #f2c34f;border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.24);pointer-events:none}
+.local-scanner p{position:absolute;bottom:56px;left:10px;right:10px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:12px}
+.local-scanner .secondary-button{margin:10px auto 16px;display:flex}
+@media(min-width:700px){.local-pairing{margin:24px auto;min-height:calc(100vh - 48px);border-radius:30px}.local-pairing-qr{width:280px}}
