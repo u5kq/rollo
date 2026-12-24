@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Aperture, ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
+import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Plus, X } from 'lucide-react'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -41,6 +41,9 @@ function App() {
   const [capturing, setCapturing] = useState(false)
   const [clock, setClock] = useState(Date.now())
   const [albumPhotos, setAlbumPhotos] = useState<(PhotoRecord & { previewUrl: string })[]>([])
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null)
+  const [albumOrder, setAlbumOrder] = useState<'oldest' | 'newest'>('oldest')
+  const [albumLayout, setAlbumLayout] = useState<'grid' | 'film'>('grid')
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
@@ -184,15 +187,34 @@ function App() {
   if (activeCamera) {
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
-    if (activeCamera.developedAt) return (
-      <main className="album-screen">
-        <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> PHOTOS</i></span></header>
-        <section className="album-heading"><span className="eyebrow">THE WAIT WAS WORTH IT</span><h1>Your memories,<br /><em>revealed.</em></h1><p>Developed {new Date(activeCamera.developedAt).toLocaleString()}</p></section>
-        <div className="album-grid">{albumPhotos.map((photo, index) => <figure className="album-photo" key={photo.id}><img src={photo.previewUrl} alt={\`Film frame \${index + 1}\`} /><figcaption><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span></figcaption></figure>)}</div>
-        {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
-        <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
-      </main>
-    )
+    if (activeCamera.developedAt) {
+      const orderedPhotos = albumOrder === 'oldest' ? albumPhotos : [...albumPhotos].reverse()
+      const selectedPhoto = selectedPhotoIndex === null ? null : orderedPhotos[selectedPhotoIndex]
+      const downloadPhoto = (photo: PhotoRecord & { previewUrl: string }, index: number) => {
+        const link = document.createElement('a')
+        link.href = photo.previewUrl
+        link.download = `rollo-frame-${String(index + 1).padStart(2, '0')}.jpg`
+        link.click()
+      }
+      return (
+        <main className="album-screen">
+          <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> PHOTOS</i></span></header>
+          <section className="album-heading"><span className="eyebrow">THE WAIT WAS WORTH IT</span><h1>Your memories,<br /><em>revealed.</em></h1><p>Developed {new Date(activeCamera.developedAt).toLocaleString()}</p></section>
+          <div className="album-toolbar">
+            <label><span>SORT</span><select value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
+            <div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div>
+          </div>
+          <div className={albumLayout === 'grid' ? 'album-grid' : 'album-grid film-layout'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} onClick={() => setSelectedPhotoIndex(index)} aria-label={`Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span></span></button>)}</div>
+          {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
+          <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
+          {selectedPhoto && <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Photo detail" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPhotoIndex(null) }}>
+            <div className="photo-viewer-top"><button onClick={() => setSelectedPhotoIndex(null)} aria-label="Close photo"><X size={20} /></button><span>FRAME {String(selectedPhotoIndex! + 1).padStart(2, '0')} / {String(orderedPhotos.length).padStart(2, '0')}</span><button onClick={() => downloadPhoto(selectedPhoto, selectedPhotoIndex!)} aria-label="Download photo"><Download size={18} /></button></div>
+            <div className="photo-viewer-main"><button className="viewer-arrow" disabled={selectedPhotoIndex === 0} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.max(0, value - 1))} aria-label="Previous photo"><ChevronLeft size={24} /></button><img src={selectedPhoto.previewUrl} alt="Selected film frame" /><button className="viewer-arrow" disabled={selectedPhotoIndex === orderedPhotos.length - 1} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.min(orderedPhotos.length - 1, value + 1))} aria-label="Next photo"><ChevronRight size={24} /></button></div>
+            <div className="photo-viewer-meta"><span>{new Date(selectedPhoto.capturedAt).toLocaleString()}</span><span>{selectedPhoto.filter} FILM LOOK</span></div>
+          </div>}
+        </main>
+      )
+    }
     if (isDeveloping || isFull) return (
       <main className="develop-screen">
         <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
