@@ -109,6 +109,9 @@ function App() {
   const developMilliseconds: Record<DevelopPresetId, number> = { QUICK: 15 * 60_000, SHORT: 60 * 60_000, STANDARD: 3 * 60 * 60_000, SLOW: 12 * 60 * 60_000, CLASSIC: 24 * 60 * 60_000 }
   const developEndsAt = activeCamera?.developStartedAt ? new Date(new Date(activeCamera.developStartedAt).getTime() + developMilliseconds[activeCamera.developPreset]).getTime() : null
   const developRemaining = developEndsAt === null ? 0 : Math.max(0, developEndsAt - clock)
+  const developTotal = activeCamera ? developMilliseconds[activeCamera.developPreset] : 1
+  const developElapsed = activeCamera?.developStartedAt ? Math.max(0, clock - new Date(activeCamera.developStartedAt).getTime()) : 0
+  const developProgress = activeCamera?.developedAt ? 100 : Math.min(100, Math.max(0, developElapsed / developTotal * 100))
   const formatRemaining = (milliseconds: number) => {
     const total = Math.ceil(milliseconds / 1000)
     const hours = Math.floor(total / 3600)
@@ -537,8 +540,15 @@ function App() {
         <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
         <section className="develop-content"><div className="develop-emblem"><Film size={42} strokeWidth={1.1} /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
           <p className="develop-description">{isDeveloping ? 'Your photographs are tucked away in the darkroom. Come back when the timer reaches zero.' : 'Every frame is safely tucked away. Start developing when you are ready to see them.'}</p>
-          {isDeveloping ? <div className="countdown-block"><span>TIME REMAINING</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div> : <button className="primary-button develop-button" onClick={beginDeveloping} >現像を開始 · START DEVELOPING <ArrowRight size={16} /></button>}
-          <div className="develop-filmstrip">{Array.from({ length: Math.min(frameCount, 12) }, (_, i) => <span key={i} />)}</div><p className="develop-lock-note"><Clock3 size={13} /> Photos stay hidden until development is complete.</p>
+          {isDeveloping ? <>
+            <div className="countdown-block"><span>TIME REMAINING · 残り時間</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div>
+            <div className="develop-progress" role="progressbar" aria-label="現像の進行状況 / Development progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(developProgress)}>
+              <div className="develop-progress-label"><span>DEVELOPING · 現像中</span><strong>{Math.floor(developProgress)}%</strong></div>
+              <div className="develop-progress-track"><span style={{ width: `${developProgress}%` }} /></div>
+              <p>ゆっくり、思い出が現像されています。 · YOUR MEMORIES ARE TAKING SHAPE.</p>
+            </div>
+          </> : <button className="primary-button develop-button" onClick={beginDeveloping} >現像を開始 · START DEVELOPING <ArrowRight size={16} /></button>}
+          <div className={isDeveloping ? "develop-filmstrip developing" : "develop-filmstrip"}>{Array.from({ length: Math.min(frameCount, 12) }, (_, i) => <span key={i} />)}</div><p className="develop-lock-note"><Clock3 size={13} /> 現像が終わるまで写真は非公開です。 · PHOTOS STAY HIDDEN UNTIL DEVELOPMENT IS COMPLETE.</p>
         </section>
       </main>
     )
