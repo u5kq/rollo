@@ -63,10 +63,7 @@ export default function LocalQrPairing({ onClose }: Props) {
       const next = await createHostInvite(crypto.randomUUID().slice(0, 8).toUpperCase())
       currentInviteRef.current = next
       peersRef.current.push(next.connection)
-      next.channel.onopen = () => {
-        attachPhotoChannel(next.channel, 'host')
-      }
-      next.channel.onclose = () => setStatus('参加端末との接続が終了しました。')
+      attachPhotoChannel(next.channel, 'host')
       setInvite(next)
       setInviteImage(await QRCode.toDataURL(next.qrText, { width: 320, margin: 2, errorCorrectionLevel: 'L', color: { dark: '#29231F', light: '#FFF9F0' } }))
       setMode('host')
