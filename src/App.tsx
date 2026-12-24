@@ -668,7 +668,7 @@ function App() {
           <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
           <span className="shoot-counter">{String(frameCount).padStart(2, '0')}<i> / {activeCamera.frameLimit}</i></span>
         </header>
-        <div className="camera-config-share"><button type="button" onClick={() => exportCameraConfig(activeCamera)}><Download size={13} /> カメラ設定を共有 · SHARE CAMERA SETUP</button></div><div className="camera-config-share"><button type="button" onClick={() => { setLiveWallMode("camera"); setShowLiveWall(true) }}><Users size={13}/> LIVE WALL 接続 · NETWORK LINK</button></div>
+        <div className="camera-config-share"><button type="button" onClick={() => exportCameraConfig(activeCamera)}><Download size={13} /> カメラ設定を共有 · SHARE CAMERA SETUP</button></div><div className="camera-config-share"><button type="button" onClick={() => setShowLiveWall(true)}><Users size={13}/> LIVE WALL 接続 · NETWORK LINK</button></div>
         <div className={filmAdvance ? "viewfinder-wrap film-advance" : "viewfinder-wrap"}>
           {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
             <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE · 撮影の準備</p><button className="primary-button" onClick={startCamera}>カメラを起動 · START CAMERA <ArrowRight size={15} /></button></div>
@@ -737,7 +737,7 @@ function App() {
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
         <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="icon-button app-settings-trigger" aria-label="設定 / Settings" onClick={() => setShowAppSettings(true)}><Settings size={19}/></button><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><button className="text-button desktop-only-action" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}>カメラ設定 · IMPORT CONFIG</button><input ref={cameraConfigInputRef} type="file" accept=".json,application/json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCameraConfig(file) }} /><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
-      <button className="live-wall-launch" onClick={() => { setLiveWallMode("display"); setShowLiveWall(true) }}><Users size={16}/> LIVE WALL · ネットワーク接続実験 <ArrowRight size={15}/></button>
+      <button className="live-wall-launch" onClick={() => setShowLiveWall(true)}><Users size={16}/> LIVE WALL · ネットワーク接続実験 <ArrowRight size={15}/></button>
       {mainTab === 'album' ? (
         <section className="library-screen screen-enter" aria-label="アルバムライブラリ">
           <div className="library-heading"><span className="eyebrow">YOUR MEMORIES · 思い出のアルバム</span><h1>ALBUM<span>.</span></h1><p>現像が終わったフィルムを、ここから開けます。</p></div>
@@ -785,7 +785,7 @@ function App() {
         <button className={mainTab === 'camera' ? 'mobile-tab active' : 'mobile-tab'} onClick={() => { setMainTab('camera'); document.getElementById('rolls')?.scrollIntoView({behavior:'smooth'}) }}><Camera size={19}/><span>カメラ</span><small>CAMERA</small></button>
         <button className="mobile-tab mobile-tab-create" onClick={() => setShowCreate(true)} aria-label="新しいカメラを作成"><span className="tab-create-disc"><Plus size={23}/></span><small>CREATE</small></button>
         <button className={mainTab === 'album' ? 'mobile-tab active' : 'mobile-tab'} onClick={() => { setMainTab('album'); window.scrollTo({top:0,behavior:'smooth'}) }}><Images size={19}/><span>アルバム</span><small>ALBUM</small></button>
-        <button className="mobile-tab" onClick={() => { setLiveWallMode('display'); setLiveWallAdvanced(false); setShowLiveWall(true) }}><Wifi size={19}/><span>LIVE WALL</span><small>SHARE</small></button>
+        <button className="mobile-tab" onClick={() => setShowLiveWall(true)}><Wifi size={19}/><span>LIVE WALL</span><small>SHARE</small></button>
       </nav>
       {showAppSettings && <div className="app-settings-backdrop" role="presentation" onMouseDown={(event)=>{if(event.target===event.currentTarget)setShowAppSettings(false)}}>
         <section className="app-settings-sheet screen-enter" role="dialog" aria-modal="true" aria-labelledby="app-settings-title">
