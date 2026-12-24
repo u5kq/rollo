@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Plus, X } from 'lucide-react'
+import JSZip from 'jszip'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -44,6 +45,8 @@ function App() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null)
   const [albumOrder, setAlbumOrder] = useState<'oldest' | 'newest'>('oldest')
   const [albumLayout, setAlbumLayout] = useState<'grid' | 'film'>('grid')
+  const [exporting, setExporting] = useState(false)
+  const [exportMessage, setExportMessage] = useState('')
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
@@ -184,6 +187,60 @@ function App() {
     }, 900)
   }
 
+  async function exportAlbum() {
+    if (!activeCamera || !activeCamera.developedAt || exporting) return
+    setExporting(true)
+    setExportMessage('')
+    try {
+      const photos = await db.photos.where('cameraId').equals(activeCamera.id).sortBy('capturedAt')
+      const zip = new JSZip()
+      const photoFolder = zip.folder('photos')
+      if (!photoFolder) throw new Error('Unable to create photo folder')
+      const manifest = {
+        format: 'ROLLO_ALBUM',
+        formatVersion: 1,
+        exportedAt: new Date().toISOString(),
+        camera: {
+          id: activeCamera.id,
+          name: activeCamera.name,
+          frameLimit: activeCamera.frameLimit,
+          defaultFilter: activeCamera.defaultFilter,
+          developPreset: activeCamera.developPreset,
+          createdAt: activeCamera.createdAt,
+          developStartedAt: activeCamera.developStartedAt ?? null,
+          developedAt: activeCamera.developedAt,
+        },
+        photos: photos.map((photo, index) => ({
+          id: photo.id,
+          file: `photos/frame-${String(index + 1).padStart(3, '0')}.jpg`,
+          frame: index + 1,
+          capturedAt: photo.capturedAt,
+          filter: photo.filter,
+          mimeType: photo.image.type || 'image/jpeg',
+          size: photo.image.size,
+        })),
+      }
+      photos.forEach((photo, index) => {
+        photoFolder.file(`frame-${String(index + 1).padStart(3, '0')}.jpg`, photo.image)
+      })
+      zip.file('manifest.json', JSON.stringify(manifest, null, 2))
+      zip.file('README.txt', 'ROLLO ALBUM PACKAGE\nFormat version: 1\n\nKeep manifest.json and the photos/ folder together. The manifest maps each image to its frame number, capture time, and film filter.\n')
+      const archive = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } })
+      const url = URL.createObjectURL(archive)
+      const link = document.createElement('a')
+      const safeName = activeCamera.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'roll'
+      link.href = url
+      link.download = `rollo-${safeName}-album.zip`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+      setExportMessage(`Exported ${photos.length} photos.`)
+    } catch {
+      setExportMessage('Export failed. Please check available device storage and try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   if (activeCamera) {
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
@@ -202,8 +259,9 @@ function App() {
           <section className="album-heading"><span className="eyebrow">THE WAIT WAS WORTH IT</span><h1>Your memories,<br /><em>revealed.</em></h1><p>Developed {new Date(activeCamera.developedAt).toLocaleString()}</p></section>
           <div className="album-toolbar">
             <label><span>SORT</span><select value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
-            <div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div>
+            <div className="album-toolbar-actions"><div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? 'PREPARING…' : 'EXPORT ZIP'}</button></div>
           </div>
+          {exportMessage && <p className="album-export-message" role="status">{exportMessage}</p>}
           <div className={albumLayout === 'grid' ? 'album-grid' : 'album-grid film-layout'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} onClick={() => setSelectedPhotoIndex(index)} aria-label={`Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span></span></button>)}</div>
           {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
           <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
