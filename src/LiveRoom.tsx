@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 type Props = { onClose: () => void }
 type Signal = { type: string; peerId?: string; hostPeerId?: string; guests?: number; from?: string; payload?: RTCSessionDescriptionInit | RTCIceCandidateInit }
 
-const SIGNAL_BASE = (import.meta.env.VITE_ROLLO_SIGNAL_URL as string | undefined)?.replace(/\/$/, '') ?? ''
+const SIGNAL_BASE = ''
 
 export default function LiveRoom({ onClose }: Props) {
   const initialRoom = new URLSearchParams(window.location.search).get('join') || ''
