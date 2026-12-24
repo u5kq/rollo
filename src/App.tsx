@@ -68,6 +68,7 @@ function App() {
   const [importMessage, setImportMessage] = useState('')
   const importInputRef = useRef<HTMLInputElement>(null)
   const mergeInputRef = useRef<HTMLInputElement>(null)
+  const cameraConfigInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
@@ -368,6 +369,64 @@ function App() {
   }
 
 
+
+  function exportCameraConfig(camera: CameraRecord) {
+    const config = {
+      format: 'ROLLO_CAMERA_CONFIG', formatVersion: 1, exportedAt: new Date().toISOString(),
+      camera: {
+        id: camera.id, name: camera.name, frameLimit: camera.frameLimit,
+        defaultFilter: camera.defaultFilter, developPreset: camera.developPreset,
+        challengeEnabled: camera.challengeEnabled,
+        challengeSharedThemes: camera.challengeSharedThemes ?? [],
+        challengePersonalThemes: camera.challengePersonalThemes ?? [],
+        liveWallEnabled: camera.liveWallEnabled, createdAt: camera.createdAt,
+      },
+    }
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'rollo-camera-' + (camera.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'shared') + '.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  async function importCameraConfig(file: File) {
+    if (importing) return
+    setImporting(true)
+    setImportMessage('')
+    try {
+      if (file.size > 1048576) throw new Error('設定ファイルが大きすぎます。 · CONFIG FILE IS TOO LARGE.')
+      const raw = JSON.parse(await file.text()) as { format?: string; formatVersion?: number; camera?: Partial<CameraRecord> }
+      const camera = raw.camera
+      if (raw.format !== 'ROLLO_CAMERA_CONFIG' || raw.formatVersion !== 1 || !camera ||
+          typeof camera.id !== 'string' || !camera.id || typeof camera.name !== 'string' || !camera.name.trim() ||
+          !Number.isInteger(camera.frameLimit) || (camera.frameLimit ?? 0) < 6 || (camera.frameLimit ?? 0) > 48 ||
+          !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(camera.defaultFilter ?? '') ||
+          !['QUICK', 'SHORT', 'STANDARD', 'SLOW', 'CLASSIC'].includes(camera.developPreset ?? '') ||
+          typeof camera.createdAt !== 'string') {
+        throw new Error('対応していない設定ファイルです。 · UNSUPPORTED CAMERA CONFIG.')
+      }
+      if (await db.cameras.get(camera.id)) throw new Error('このカメラ設定はすでに読み込まれています。 · ALREADY IMPORTED.')
+      const imported: CameraRecord = {
+        id: camera.id, name: camera.name.trim().slice(0, 40), frameLimit: camera.frameLimit!,
+        defaultFilter: camera.defaultFilter as FilterId, developPreset: camera.developPreset as DevelopPresetId,
+        challengeEnabled: Boolean(camera.challengeEnabled),
+        challengeSharedThemes: Array.isArray(camera.challengeSharedThemes) ? camera.challengeSharedThemes.filter((v): v is string => typeof v === 'string').slice(0, 6) : [],
+        challengePersonalThemes: Array.isArray(camera.challengePersonalThemes) ? camera.challengePersonalThemes.filter((v): v is string => typeof v === 'string').map((v) => v.slice(0, 40)).slice(0, 3) : [],
+        liveWallEnabled: Boolean(camera.liveWallEnabled), createdAt: camera.createdAt,
+      }
+      await db.cameras.add(imported)
+      await refreshCameras()
+      setImportMessage('カメラ設定を読み込みました。 · CAMERA SETTINGS IMPORTED. 撮影後は各自のアルバムZIPを集めて統合できます。')
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : '設定を読み込めませんでした。 · CAMERA CONFIG IMPORT FAILED.')
+    } finally {
+      setImporting(false)
+      if (cameraConfigInputRef.current) cameraConfigInputRef.current.value = ''
+    }
+  }
+
   async function importAlbum(file: File) {
     if (importing) return
     setImporting(true)
@@ -600,6 +659,7 @@ function App() {
           <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
           <span className="shoot-counter">{String(frameCount).padStart(2, '0')}<i> / {activeCamera.frameLimit}</i></span>
         </header>
+        <div className="camera-config-share"><button type="button" onClick={() => exportCameraConfig(activeCamera)}><Download size={13} /> カメラ設定を共有 · SHARE CAMERA SETUP</button></div>
         <div className={filmAdvance ? "viewfinder-wrap film-advance" : "viewfinder-wrap"}>
           {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
             <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE · 撮影の準備</p><button className="primary-button" onClick={startCamera}>カメラを起動 · START CAMERA <ArrowRight size={15} /></button></div>
@@ -666,7 +726,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar app-topbar">
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
-        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
+        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><button className="text-button desktop-only-action" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}>カメラ設定 · IMPORT CONFIG</button><input ref={cameraConfigInputRef} type="file" accept=".json,application/json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCameraConfig(file) }} /><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
       <section className="mobile-welcome" id="home">
         <div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
