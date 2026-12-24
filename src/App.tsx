@@ -216,6 +216,8 @@ function App() {
         },
         photos: photos.map((photo, index) => ({
           id: photo.id,
+          sourceCameraId: photo.sourceCameraId ?? null,
+          sourceCameraName: photo.sourceCameraName ?? null,
           file: `photos/frame-${String(index + 1).padStart(3, '0')}.jpg`,
           frame: index + 1,
           capturedAt: photo.capturedAt,
@@ -259,14 +261,14 @@ function App() {
         format?: string
         formatVersion?: number
         camera?: CameraRecord
-        photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId }>
+        photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId; sourceCameraId?: string | null; sourceCameraName?: string | null }>
       }
       if (raw.format !== 'ROLLO_ALBUM' || raw.formatVersion !== 1 || !raw.camera || !Array.isArray(raw.photos)) {
         throw new Error('This is not a supported ROLLO album.')
       }
       const camera = raw.camera
       if (!camera.id || !camera.name || !camera.createdAt || !camera.developedAt ||
-          !Number.isInteger(camera.frameLimit) || camera.frameLimit < 1 || camera.frameLimit > 48 ||
+          !Number.isInteger(camera.frameLimit) || camera.frameLimit < 1 || camera.frameLimit > 500 ||
           !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(camera.defaultFilter) ||
           !['QUICK', 'SHORT', 'STANDARD', 'SLOW', 'CLASSIC'].includes(camera.developPreset)) {
         throw new Error('The camera information is invalid or incomplete.')
@@ -282,7 +284,7 @@ function App() {
         if (!entry || entry.dir) throw new Error(`Missing image: ${item.file}`)
         const blob = await entry.async('blob')
         if (blob.size === 0 || blob.size > 20 * 1024 * 1024) throw new Error('An image is empty or exceeds 20 MB.')
-        importedPhotos.push({ id: item.id, cameraId: camera.id, capturedAt: item.capturedAt, filter: item.filter, image: new Blob([blob], { type: 'image/jpeg' }) })
+        importedPhotos.push({ id: item.id, cameraId: camera.id, capturedAt: item.capturedAt, filter: item.filter, image: new Blob([blob], { type: 'image/jpeg' }), sourceCameraId: item.sourceCameraId ?? undefined, sourceCameraName: item.sourceCameraName ?? undefined })
       }
       const result = await db.transaction('rw', db.cameras, db.photos, async () => {
         const existingCamera = await db.cameras.get(camera.id)
@@ -411,7 +413,7 @@ function App() {
             <div className="album-toolbar-actions"><div className="album-layout-switch"><button className={albumLayout === 'grid' ? 'active' : ''} onClick={() => setAlbumLayout('grid')}>GRID</button><button className={albumLayout === 'film' ? 'active' : ''} onClick={() => setAlbumLayout('film')}>FILM</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? 'PREPARING…' : 'EXPORT ZIP'}</button></div>
           </div>
           {exportMessage && <p className="album-export-message" role="status">{exportMessage}</p>}
-          <div className={albumLayout === 'grid' ? 'album-grid' : 'album-grid film-layout'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} onClick={() => setSelectedPhotoIndex(index)} aria-label={`Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span></span></button>)}</div>
+          <div className={albumLayout === 'grid' ? 'album-grid' : 'album-grid film-layout'}>{orderedPhotos.map((photo, index) => <button className="album-photo" key={photo.id} onClick={() => setSelectedPhotoIndex(index)} aria-label={`Open frame ${index + 1}`}><img src={photo.previewUrl} alt={`Film frame ${index + 1}`} /><span className="album-photo-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span>{photo.sourceCameraName && <span>{photo.sourceCameraName}</span>}</span></button>)}</div>
           {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
           <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
           {selectedPhoto && <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Photo detail" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPhotoIndex(null) }}>
