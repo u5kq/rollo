@@ -14,11 +14,27 @@ export interface CameraRecord {
   createdAt: string
 }
 
+export interface PhotoRecord {
+  id: string
+  cameraId: string
+  capturedAt: string
+  filter: FilterId
+  image: Blob
+}
+
 class RolloDatabase extends Dexie {
   cameras!: EntityTable<CameraRecord, 'id'>
+  photos!: EntityTable<PhotoRecord, 'id'>
+
   constructor() {
     super('rollo-local')
-    this.version(1).stores({ cameras: 'id, createdAt, name' })
+    this.version(1).stores({
+      cameras: 'id, createdAt, name',
+    })
+    this.version(2).stores({
+      cameras: 'id, createdAt, name',
+      photos: 'id, cameraId, capturedAt',
+    })
   }
 }
 
