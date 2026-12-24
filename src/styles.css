@@ -510,3 +510,25 @@ button:active{transform:scale(.98)}
   .mobile-create-button{margin-top:22px}
 }
 
+/* PHASE 26 — MULTI-DEVICE ROOM EXPERIENCE */
+.live-room-intro{display:grid;gap:18px;margin:26px 0}
+.live-room-banner{display:flex;align-items:flex-start;gap:18px;padding:24px;border:1px solid rgba(121,84,61,.13);border-radius:26px;background:linear-gradient(135deg,#FFFDF8,#F0E1CB);box-shadow:var(--soft-shadow)}
+.live-room-banner-icon{flex:0 0 58px;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;background:var(--ink);color:#F7F0E4}
+.live-room-banner h2{margin:8px 0 7px;font-family:'Nunito',sans-serif;font-size:clamp(21px,4vw,30px);font-weight:900;letter-spacing:-.045em}
+.live-room-banner p{margin:0;color:var(--brown);font-size:13px;line-height:1.8}
+.live-room-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.live-room-steps article{min-height:166px;padding:19px;border:1px solid rgba(121,84,61,.12);border-radius:22px;background:var(--paper);box-shadow:0 7px 22px rgba(78,56,36,.045)}
+.live-room-steps article>span{display:block;margin-bottom:16px;color:var(--orange);font:500 12px 'DM Mono',monospace}
+.live-room-steps article strong{display:block;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900}
+.live-room-steps article small{display:block;margin-top:3px;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.07em}
+.live-room-steps article p{margin:12px 0 0;color:var(--brown);font-size:11px;line-height:1.75}
+.live-room-device-list{display:flex;flex-wrap:wrap;gap:8px}
+.live-room-device-list span{padding:8px 12px;border-radius:999px;background:#F0E2CE;color:var(--brown);font:10px 'DM Mono',monospace}
+.live-room-notice{padding:19px 21px;border:1px solid rgba(121,84,61,.12);border-radius:20px;background:rgba(255,252,246,.72)}
+.live-room-notice strong{font:10px 'DM Mono',monospace;letter-spacing:.09em;color:var(--brown)}
+.live-room-notice p{margin:9px 0;color:var(--ink);font-size:12px;line-height:1.85}
+.live-room-notice small{color:var(--muted);font-size:10px;line-height:1.6}
+.live-room-advanced{justify-self:start;display:flex;align-items:center;gap:8px}
+.live-lab-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+@media(max-width:650px){.live-room-banner{padding:19px;gap:13px;border-radius:22px}.live-room-banner-icon{flex-basis:48px;width:48px;height:48px;border-radius:16px}.live-room-steps{grid-template-columns:1fr;gap:9px}.live-room-steps article{min-height:0;padding:15px 17px;display:grid;grid-template-columns:36px 1fr;column-gap:10px;align-items:center}.live-room-steps article>span{grid-row:span 3;margin:0;font-size:11px}.live-room-steps article strong{font-size:14px}.live-room-steps article small{margin-top:2px}.live-room-steps article p{grid-column:2;margin-top:5px}.live-lab-heading{align-items:flex-start;flex-direction:column}}
+
