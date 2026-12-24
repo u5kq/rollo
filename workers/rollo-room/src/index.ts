@@ -70,8 +70,9 @@ export class RolloRoom {
     server.accept()
     this.sockets.set(server, { id: peerId, role })
 
-    server.send(JSON.stringify({ type: 'ready', peerId, role }))
+    server.send(JSON.stringify({ type: 'ready', peerId, role, hostPeerId: role === 'guest' ? [...this.sockets.values()].find((peer) => peer.role === 'host')?.id ?? '' : '' }))
     this.broadcast({ type: 'presence', guests: [...this.sockets.values()].filter((peer) => peer.role === 'guest').length }, server)
+    if (role === 'host') this.broadcast({ type: 'host-ready', hostPeerId: peerId }, server)
 
     server.addEventListener('message', (event) => {
       if (typeof event.data !== 'string' || event.data.length > 16_384) {
