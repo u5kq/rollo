@@ -646,6 +646,10 @@ function App() {
             <article><span>03</span><strong>撮って、集まる</strong><small>SHOOT TOGETHER</small><p>それぞれの写真が共有ディスプレイに届きます。</p></article>
           </div>
           <div className="live-room-device-list"><span>iPhone / iPad</span><span>Android</span><span>Mac / Windows</span><span>TV / Projector*</span></div>
+          <section className="join-preview-card" aria-label="QR参加画面のデザインプレビュー">
+            <div className="join-preview-copy"><span className="field-label">GUEST INVITATION · 参加画面</span><h3>ルームに参加する</h3><p>表示端末のQRコードを読み取って参加。接続後はカメラを開くだけ。</p><span className="join-preview-state">画面デザイン試作 · NOT CONNECTED</span></div>
+            <div className="join-preview-art"><img src="/rollo/illustrations/join-qr-card.svg" alt="QR参加画面のイメージ。実際の読み取りには使えません。" /><small>QR PREVIEW<br/>NOT SCANNABLE</small></div>
+          </section>
           <div className="live-room-notice"><strong>ROOM CONNECTION · 開発中</strong><p>複数端末の接続にはルーム管理・写真転送サーバーが必要です。現在は設計と画面づくりの段階です。QR参加・複数人撮影はまだ利用できません。</p><small>*テレビはブラウザ対応機種、またはPC・スマホからのHDMI / キャスト接続を想定。</small></div>
           <button className="text-button live-room-advanced" onClick={() => setLiveWallAdvanced(true)}>開発者向け：1対1接続テスト · OPEN CONNECTION LAB <ArrowRight size={15}/></button>
         </section> : <>
@@ -660,6 +664,7 @@ function App() {
             {liveWallAnswer && <><label className="field-label" htmlFor="live-answer-camera">撮影端末のコード · CAMERA ANSWER</label><textarea id="live-answer-camera" className="live-wall-code" value={liveWallAnswer} readOnly/><button className="text-button" onClick={() => void copyLiveWallCode(liveWallAnswer)}>返答をコピー · COPY ANSWER</button></>}
           </section>}
           <p className="live-wall-status" role="status">{liveWallStatus}</p>
+        {liveWallStatus === '接続しました。 · CONNECTED.' && <section className="connection-success-card" aria-live="polite"><img src="/rollo/illustrations/connection-success.svg" alt="" /><div><span className="field-label">CONNECTION COMPLETE</span><h2>接続できました！</h2><p>この端末の写真を共有できます。撮影を始めましょう。</p></div><span className="connection-success-check">✓</span></section>}
         </>}
         <p className="live-wall-status" role="status">{liveWallStatus}</p>
         <div className="live-wall-actions"><button className="text-button" onClick={closeLiveWallConnection}>接続を終了 · DISCONNECT</button><button className="primary-button" onClick={() => setShowLiveWall(false)}>戻る · BACK</button></div>
@@ -697,7 +702,7 @@ function App() {
         <main className="album-screen">
           <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> 枚 · PHOTOS</i></span></header>
           <section className="album-heading reveal-heading">
-            <div className="reveal-seal"><Film size={25} strokeWidth={1.2} /><span>ROLLO</span></div>
+            <div className="reveal-seal"><img src="/rollo/illustrations/album-spark.svg" alt="" /><span>ROLLO</span></div>
             <span className="eyebrow">THE WAIT IS OVER · 現像が完了しました</span>
             <h1>Your memories,<br /><em>are here.</em></h1>
             <p className="reveal-subtitle">一枚ずつ、あの日の思い出を。<br /><span>Every frame holds a moment worth keeping.</span></p>
@@ -778,7 +783,7 @@ function App() {
         </section>
         <section className={settingsOpen ? "camera-settings open" : "camera-settings"}>
           <button type="button" className="camera-settings-toggle" onClick={() => setSettingsOpen((open) => !open)} aria-expanded={settingsOpen}>
-            <span>CAMERA SETTINGS · 撮影設定</span><span>{settingsOpen ? 'CLOSE −' : 'ADJUST ＋'}</span>
+            <span className="settings-title"><img src="/rollo/illustrations/settings-spark.svg" alt="" />CAMERA SETTINGS · 撮影設定</span><span>{settingsOpen ? 'CLOSE −' : 'ADJUST ＋'}</span>
           </button>
           {settingsOpen && <div className="camera-settings-content">
             <div className="camera-setting-row">
