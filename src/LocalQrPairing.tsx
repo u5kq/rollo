@@ -18,6 +18,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
   const [error, setError] = useState('')
   const [connected, setConnected] = useState(false)
   const [connectedCount, setConnectedCount] = useState(0)
+  const [hostPeerCount, setHostPeerCount] = useState(0)
   const [cameraReady, setCameraReady] = useState(false)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [sent, setSent] = useState(0)
@@ -90,6 +91,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
       if (side === 'host' && peerId) {
         hostPeersRef.current.delete(peerId)
         connectedHostPeersRef.current.delete(peerId)
+        setHostPeerCount(hostPeersRef.current.size)
         setConnectedCount(connectedHostPeersRef.current.size)
       }
       setStatus('端末との接続が終了しました。')
@@ -111,6 +113,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
       currentInviteRef.current = next
       peersRef.current.push(next.connection)
       hostPeersRef.current.set(next.peerId, next.connection)
+      setHostPeerCount(hostPeersRef.current.size)
       attachPhotoChannel(next.channel, 'host', next.peerId)
       setInvite(next)
       setInviteImage(await QRCode.toDataURL(next.qrText, { width: 320, margin: 2, errorCorrectionLevel: 'L', color: { dark: '#29231F', light: '#FFF9F0' } }))
@@ -236,10 +239,10 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
   if (!visible) return null
 
   if (inline) return <section className="wall-connect-panel">
-    <div className="wall-connect-heading"><div><span className="field-label">LOCAL CONNECTION · NO CLOUD</span><h2>端末をつなぐ</h2><p>同じWi-Fiの端末でQRを読み取ってください。</p></div><span className="local-only-pill">{connectedCount}/4 CAMERAS</span></div>
+    <div className="wall-connect-heading"><div><span className="field-label">LOCAL CONNECTION · NO CLOUD</span><h2>端末をつなぐ</h2><p>同じWi-Fiの端末でQRを読み取ってください。</p></div><span className="local-only-pill">{connectedCount}/4 CONNECTED</span></div>
     <div className="wall-connect-body">
       <div className="wall-connect-qr-wrap">{inviteImage ? <img className="local-pairing-qr" src={inviteImage} alt="接続用QRコード"/> : <div className="wall-qr-loading">QRを準備中…</div>}<span>① 相手がこのQRを読み取る</span></div>
-      <div className="wall-connect-actions"><button className="primary-button" onClick={() => void startScan('answer')}><Camera size={16}/> ② 相手の応答QRを読み取る</button><button className="secondary-button" onClick={() => void createInvite()}><QrCode size={16}/> QRを更新</button><p className="wall-connect-status"><CheckCircle2 size={15}/> {status}</p>{error && <p className="local-pairing-error" role="alert">{error}</p>}</div>
+      <div className="wall-connect-actions"><button className="primary-button" disabled={hostPeerCount >= 4} onClick={() => void startScan('answer')}><Camera size={16}/> {hostPeerCount >= 4 ? '最大4台に接続済み' : '② 相手の応答QRを読み取る'}</button><button className="secondary-button" disabled={hostPeerCount >= 4} onClick={() => void createInvite()}><QrCode size={16}/> QRを更新</button><p className="wall-connect-status"><CheckCircle2 size={15}/> {status}</p><p className="wall-connect-status">参加枠 {hostPeerCount}/4（LIVE WALLを含め最大5台）</p>{error && <p className="local-pairing-error" role="alert">{error}</p>}</div>
     </div>
     {scanTarget && <div className="wall-inline-scanner"><div className="wall-inline-scanner-copy"><strong>応答QRをスキャン中</strong><button className="text-button" onClick={stopScan}>停止</button></div><video ref={scanVideoRef} playsInline muted/><canvas ref={canvasRef} hidden/><p>相手の応答QRをカメラに映してください。</p></div>}
   </section>
@@ -280,7 +283,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
       <p>参加端末で読み取ると応答QRが表示されます。続けて下のボタンから読み取ってください。</p>
       <button className="primary-button" onClick={() => void startScan('answer')}><Camera size={16}/> 応答QRを読み取る</button>
       <button className="text-button" onClick={() => void copyCurrent()}><Copy size={14}/> 接続情報をコピー</button>
-      <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}/4台（表示端末を含め最大5台）</div>
+      <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}/4台・参加枠 {hostPeerCount}/4（表示端末を含め最大5台）</div>
       <button className="text-button" onClick={() => void createInvite()}>＋ 別の端末を招待</button>
       <button className="primary-button local-open-wall" onClick={openLiveWallTab}><ImageIcon size={17}/> LIVE WALLを別タブで開く <span>OPEN NEW TAB ↗</span></button>
       <section className="local-photo-wall"><div className="field-label">LIVE WALL PREVIEW · 届いた写真 {photos.length}枚</div>
