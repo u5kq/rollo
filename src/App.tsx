@@ -787,8 +787,8 @@ function App() {
                   {challengePersonalThemes.map((theme, index) => <input key={index} className="text-input" value={theme} maxLength={40} placeholder={`個人テーマ ${index + 1}`} onChange={(event) => setChallengePersonalThemes((current) => current.map((value, itemIndex) => itemIndex === index ? event.target.value : value))} />)}
                 </div>
               </section>}
-              <div className="toggle-row"><div><strong><Users size={15} /> LIVE WALL</strong><small>Show photos on a shared display.</small></div><button type="button" role="switch" aria-checked={liveWall} className={liveWall ? 'toggle active' : 'toggle'} onClick={() => setLiveWall(!liveWall)}><span /></button></div>
-              {liveWall && <p className="notice">LIVE WALL shares each photo immediately after capture. Participants should know before joining.</p>}
+              <div className="toggle-row"><div><strong><Users size={15} /> LIVE WALL</strong><small>共有ディスプレイ機能は準備中です。 · SHARED DISPLAY IS NOT AVAILABLE YET.</small></div><button type="button" role="switch" aria-checked={liveWall} className={liveWall ? 'toggle active' : 'toggle'} onClick={() => setLiveWall(!liveWall)}><span /></button></div>
+              {liveWall && <p className="notice">LIVE WALLは開発中です。現在のGitHub Pages版では端末間のリアルタイム共有はできません。 · LIVE WALL IS IN DEVELOPMENT; REAL-TIME DEVICE SYNC IS NOT AVAILABLE IN THIS VERSION.</p>}
               <button className="primary-button submit-button" type="submit">Create camera <ArrowRight size={16} /></button>
               <p className="local-note"><Clock3 size={12} /> Saved on this device for now</p>
             </form>
