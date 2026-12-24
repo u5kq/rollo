@@ -642,7 +642,7 @@ function App() {
         <div className="shoot-controls">
           {activeCamera.challengeEnabled && (personalThemes.length > 0 || sharedThemeLabels.length > 0) && <section className="shoot-challenge" aria-label="撮影テーマ / Photo challenge">
             <div className="shoot-challenge-heading"><span>PHOTO CHALLENGE</span><span>撮影テーマ</span></div>
-            {currentMainTheme ? <button type="button" className="challenge-main-theme" onClick={() => setChallengeMainIndex((index) => personalThemes.length ? (index + 1) % personalThemes.length : 0)} aria-label="次のメインテーマ / Next main theme">
+            {currentMainTheme ? <button type="button" className="challenge-main-theme" onClick={() => setChallengeMainIndex((index) => challengeOptions.length ? (index + 1) % challengeOptions.length : 0)} aria-label="次のメインテーマ / Next main theme">
               <small>YOUR THEME · あなたのテーマ</small><strong>{currentMainTheme}</strong>{personalThemes.length > 1 && <span>タップして切替 · TAP TO SWITCH ↻</span>}
             </button> : sharedThemeLabels.length > 0 && <div className="challenge-main-theme challenge-shared-main"><small>START WITH · 共通テーマから選ぼう</small><strong>{sharedThemeLabels[0]}</strong></div>}
             {secondaryThemes.length > 0 && <div className="challenge-secondary-themes">{secondaryThemes.map((theme) => <span key={theme}>{theme}</span>)}</div>}
