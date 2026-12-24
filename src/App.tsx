@@ -16,6 +16,15 @@ const filters: { id: FilterId; label: string; note: string }[] = [
   { id: 'CLASSIC', label: 'Classic', note: 'True to film' },
   { id: 'FLASH', label: 'Flash', note: 'Bold snapshots' },
 ]
+const challengeThemeLibrary = [
+  { id: 'NATURE', label: '自然', examples: '空・雲・花・夕焼け' },
+  { id: 'PEOPLE', label: '人', examples: '友達・笑顔・後ろ姿' },
+  { id: 'DAILY', label: '日常', examples: '食べ物・持ち物・日々の風景' },
+  { id: 'PLACES', label: '場所', examples: 'お気に入りの場所・街角' },
+  { id: 'SEASON', label: '季節', examples: '春・夏・秋・冬' },
+  { id: 'RANDOM', label: '偶然', examples: '今日の偶然・自由な発見' },
+] as const
+
 const filterCss: Record<FilterId, string> = {
   GOLD: 'sepia(.24) saturate(1.18) contrast(1.04)',
   SOFT: 'saturate(.78) contrast(.92) brightness(1.04)',
@@ -31,6 +40,8 @@ function App() {
   const [filter, setFilter] = useState<FilterId>('CLASSIC')
   const [preset, setPreset] = useState<DevelopPresetId>('STANDARD')
   const [challenge, setChallenge] = useState(false)
+  const [challengeSharedThemes, setChallengeSharedThemes] = useState<string[]>([])
+  const [challengePersonalThemes, setChallengePersonalThemes] = useState<string[]>(['', '', ''])
   const [liveWall, setLiveWall] = useState(false)
   const [saved, setSaved] = useState(false)
   const [activeCamera, setActiveCamera] = useState<CameraRecord | null>(null)
@@ -176,6 +187,8 @@ function App() {
       defaultFilter: filter,
       developPreset: preset,
       challengeEnabled: challenge,
+      challengeSharedThemes: challenge ? challengeSharedThemes : [],
+      challengePersonalThemes: challenge ? challengePersonalThemes.map((theme) => theme.trim()).filter(Boolean).slice(0, 3) : [],
       liveWallEnabled: liveWall,
       createdAt: new Date().toISOString(),
     }
@@ -187,6 +200,8 @@ function App() {
       setShowCreate(false)
       setName('')
       setChallenge(false)
+      setChallengeSharedThemes([])
+      setChallengePersonalThemes(['', '', ''])
       setLiveWall(false)
     }, 900)
   }
@@ -522,7 +537,22 @@ function App() {
               <div className="filter-options">{filters.map((item) => <button type="button" key={item.id} className={filter === item.id ? 'filter-option selected' : 'filter-option'} onClick={() => setFilter(item.id)}><span className={'filter-swatch ' + item.id.toLowerCase()} /><strong>{item.label}</strong><small>{item.note}</small></button>)}</div>
               <label className="field-label" htmlFor="develop">DEVELOPMENT TIME</label>
               <select id="develop" className="text-input select-input" value={preset} onChange={(event) => setPreset(event.target.value as DevelopPresetId)}>{presets.map((item) => <option key={item.id} value={item.id}>{item.label} — {item.duration}</option>)}</select>
-              <div className="toggle-row"><div><strong><Sparkles size={15} /> Photo Challenge</strong><small>Give the roll a little theme.</small></div><button type="button" role="switch" aria-checked={challenge} className={challenge ? 'toggle active' : 'toggle'} onClick={() => setChallenge(!challenge)}><span /></button></div>
+              <div className="toggle-row"><div><strong><Sparkles size={15} /> PHOTO CHALLENGE</strong><small>撮影のきっかけになるテーマを設定します。</small></div><button type="button" role="switch" aria-checked={challenge} className={challenge ? 'toggle active' : 'toggle'} onClick={() => setChallenge(!challenge)}><span /></button></div>
+              {challenge && <section style={{ margin: '14px 0 22px', padding: '16px', background: '#E9DDCB' }}>
+                <span className="field-label" style={{ marginTop: 0 }}>みんな共通のテーマ</span>
+                <p style={{ fontSize: '11px', color: '#79543D', lineHeight: 1.7, margin: '0 0 12px' }}>カメラに参加する全員に表示するテーマを選びます。複数選択できます。</p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  {challengeThemeLibrary.map((theme) => <label key={theme.id} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', padding: '10px', background: 'rgba(244,235,221,.72)', fontSize: '11px', cursor: 'pointer' }}>
+                    <input type="checkbox" checked={challengeSharedThemes.includes(theme.id)} onChange={(event) => setChallengeSharedThemes((current) => event.target.checked ? [...current, theme.id] : current.filter((id) => id !== theme.id))} />
+                    <span><strong>{theme.label}</strong><br /><small style={{ color: '#8D7C6C' }}>{theme.examples}</small></span>
+                  </label>)}
+                </div>
+                <span className="field-label">自分のテーマ（最大3つ）</span>
+                <p style={{ fontSize: '11px', color: '#79543D', lineHeight: 1.7, margin: '0 0 10px' }}>自分だけの撮影テーマを設定できます。参加メンバーの個人テーマは、参加後にそれぞれ設定する仕様です。</p>
+                <div style={{ display: 'grid', gap: '8px' }}>
+                  {challengePersonalThemes.map((theme, index) => <input key={index} className="text-input" value={theme} maxLength={40} placeholder={`個人テーマ ${index + 1}`} onChange={(event) => setChallengePersonalThemes((current) => current.map((value, itemIndex) => itemIndex === index ? event.target.value : value))} />)}
+                </div>
+              </section>}
               <div className="toggle-row"><div><strong><Users size={15} /> LIVE WALL</strong><small>Show photos on a shared display.</small></div><button type="button" role="switch" aria-checked={liveWall} className={liveWall ? 'toggle active' : 'toggle'} onClick={() => setLiveWall(!liveWall)}><span /></button></div>
               {liveWall && <p className="notice">LIVE WALL shares each photo immediately after capture. Participants should know before joining.</p>}
               <button className="primary-button submit-button" type="submit">Create camera <ArrowRight size={16} /></button>
