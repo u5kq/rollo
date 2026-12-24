@@ -1,0 +1,21 @@
+{
+  "id": "/rollo/",
+  "name": "ROLLO — Life, in film.",
+  "short_name": "ROLLO",
+  "description": "A digital disposable camera experience by folio.",
+  "lang": "ja",
+  "start_url": "/rollo/",
+  "scope": "/rollo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4EBDD",
+  "theme_color": "#F4EBDD",
+  "icons": [
+    {
+      "src": "/rollo/icons/rollo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
