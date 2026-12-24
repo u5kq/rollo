@@ -6,7 +6,7 @@ import LocalQrPairing from './LocalQrPairing'
 type Props = { onClose: () => void }
 type Signal = { type: string; peerId?: string; hostPeerId?: string; guests?: number; from?: string; payload?: RTCSessionDescriptionInit | RTCIceCandidateInit }
 
-const SIGNAL_BASE = ''
+const SIGNAL_BASE: string = ''
 
 export default function LiveRoom({ onClose }: Props) {
   const initialRoom = new URLSearchParams(window.location.search).get('join') || ''
