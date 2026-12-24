@@ -294,3 +294,35 @@
 .album-cover-filters b{margin-left:5px;color:#29231F;font-weight:600}
 @media(max-width:650px){.album-cover{width:calc(100% - 28px);padding:11px;margin-bottom:28px}.album-cover-image{aspect-ratio:4/3}.album-cover-mark{left:14px;top:13px;font-size:23px}.album-cover-index{right:12px;bottom:10px;font-size:7px}.album-cover-details{padding:16px 3px 13px;gap:10px}.album-cover-details h2{font-size:23px}.album-cover-details .eyebrow{font-size:6px}.album-cover-stats strong{font-size:32px}.album-cover-stats span{font-size:6px}.album-cover-filters{gap:5px}.album-cover-filters span{font-size:6px;padding:5px 6px}}
 @media(prefers-reduced-motion:reduce){.album-cover-image>img{transition:none}}
+
+/* PHASE 18 — ALBUM VIEWING EXPERIENCE */
+.album-layout-switch{align-items:stretch}
+.album-layout-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;white-space:nowrap}
+.album-layout-switch button:focus-visible,.album-photo:focus-visible,.album-export-button:focus-visible{outline:2px solid #D98A45;outline-offset:3px}
+.album-grid:not(.film-layout){grid-template-columns:repeat(3,minmax(0,1fr))}
+.album-grid:not(.film-layout) .album-photo{min-width:0}
+.album-grid:not(.film-layout) .album-photo img{aspect-ratio:4/5}
+.album-grid.film-layout{display:flex;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;padding:8px 9% 28px;scroll-snap-type:x mandatory;scroll-padding-inline:9%;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#79543D rgba(244,235,221,.08)}
+.album-grid.film-layout .album-photo{position:relative;flex:0 0 clamp(230px,34vw,330px);scroll-snap-align:start;background:#171513;padding:15px 10px 12px;border:1px solid rgba(244,235,221,.12);border-radius:2px}
+.album-grid.film-layout .album-photo:before,.album-grid.film-layout .album-photo:after{content:'';position:absolute;left:9px;right:9px;height:7px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(244,235,221,.62) 0 9px,transparent 9px 17px);opacity:.7}
+.album-grid.film-layout .album-photo:before{top:4px}
+.album-grid.film-layout .album-photo:after{bottom:4px}
+.album-grid.film-layout .album-photo img{aspect-ratio:4/3;object-fit:cover}
+.album-grid.film-layout .album-photo-caption{padding:10px 2px 0}
+.album-grid.film-layout .album-photo-caption span:first-child{color:#D98A45}
+.photo-viewer-meta{max-width:760px;margin:0 auto;flex-wrap:wrap;row-gap:8px;line-height:1.6;text-align:center}
+.photo-viewer-meta span{padding:0 8px}
+@media(max-width:650px){
+ .album-toolbar{align-items:flex-end;flex-wrap:wrap}
+ .album-toolbar>label{flex-direction:column;align-items:flex-start;gap:5px}
+ .album-toolbar-actions{margin-left:auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+ .album-layout-switch button{padding:7px 8px;font-size:7px;gap:3px}
+ .album-layout-switch button svg{width:11px;height:11px}
+ .album-grid:not(.film-layout){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .album-grid.film-layout{padding:8px 7% 24px;scroll-padding-inline:7%;gap:11px}
+ .album-grid.film-layout .album-photo{flex-basis:min(78vw,290px);padding:14px 8px 11px}
+ .album-grid.film-layout .album-photo:before,.album-grid.film-layout .album-photo:after{left:7px;right:7px}
+ .photo-viewer-meta{font-size:7px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.album-grid.film-layout{scroll-behavior:auto}}
+
