@@ -31,12 +31,12 @@ This file distinguishes decisions already made from proposals and unresolved que
 
 The current GitHub Pages prototype only stores the LIVE WALL preference; it does not establish device connections or transmit photos. Do not describe LIVE WALL as working until tested on real devices.
 
-### Candidate architecture to investigate
-1. Local-first transport: WebRTC RTCPeerConnection + RTCDataChannel. After pairing, send each captured JPEG as binary data directly from each participant device to the display device. Keep the display as the receiver and create one peer connection per participant.
-2. Signaling: a small, temporary signaling channel exchanges only room ID, participant ID, SDP offer/answer, and ICE candidates. It must not upload or retain photo bytes. Use short room expiry and random unguessable room credentials.
-3. Network fallback: prefer a direct ICE route when possible; if the network prevents direct connectivity, allow an explicitly configured TURN relay. A relay may carry photo traffic, so disclose this and keep it temporary.
-4. Offline experiment: separately test QR/manual signaling for a no-internet same-LAN session. Treat it as an experimental fallback, not a guaranteed route.
-5. Display: the host device opens a dedicated LIVE WALL screen in fullscreen/kiosk-style mode. Stop immediately rejects new sends; provide a clear remove-all control and define retention before public release.
+### PHASE 25 prototype implemented
+1. Local-first transport: WebRTC RTCPeerConnection + RTCDataChannel with an empty ICE-server list, intended to test direct same-LAN connectivity only.
+2. Manual signaling: the display creates an SDP offer; the camera device pastes it and creates an answer; the display pastes the answer. No signaling server is used in this prototype.
+3. Photo transport: after an explicit LIVE WALL opt-in and successful pairing, the camera sends the locally saved JPEG in 16 KiB binary chunks. The display reconstructs and displays the received photo.
+4. Scope: currently one camera-to-one display, manual copy/paste pairing. Multi-camera rooms, QR pairing, automatic signaling, STUN/TURN fallback, reconnection, and fullscreen presentation are not implemented.
+5. This is a network experiment, not a supported/released feature. No real iPhone/iPad/Mac or router test has yet confirmed that it works.
 
 ### Validation order
 - Two devices on the same home Wi-Fi: one display, one shooter.
