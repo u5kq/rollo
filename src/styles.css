@@ -938,3 +938,92 @@ button:disabled{cursor:not-allowed;opacity:.48;transform:none!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* PHASE 30 — REFERENCE-LED CHARACTER & SCREEN ART DIRECTION */
+:root{
+ --rollo-night:#242220;--rollo-night-2:#302C28;--rollo-ivory:#FFF7EC;
+ --rollo-sand:#E8DCCB;--rollo-yellow:#F2BD43;--rollo-green:#82A77C;
+}
+.mobile-welcome{
+ position:relative;isolation:isolate;overflow:hidden;min-height:430px;
+ display:grid;grid-template-columns:minmax(0,1.1fr) minmax(190px,.9fr);
+ align-items:center;gap:12px;padding:clamp(28px,5vw,58px);
+ background:radial-gradient(circle at 72% 28%,rgba(242,189,67,.13),transparent 28%),linear-gradient(145deg,#242220,#302B27 70%,#39322C);
+ border-radius:28px;color:var(--rollo-ivory);
+}
+.mobile-welcome:after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-35px;height:75px;background:#F4EEE6;border-radius:50% 50% 0 0/55% 55% 0 0}
+.mobile-welcome-art{position:relative;display:grid;place-items:center;min-width:0;min-height:260px}
+.mobile-welcome-art img{width:min(100%,340px);max-height:280px;object-fit:contain;filter:drop-shadow(0 18px 12px rgba(0,0,0,.2));animation:mascot-float 5s ease-in-out infinite}
+.mascot-photo-card{position:absolute;width:62px;height:76px;right:9%;bottom:17%;transform:rotate(12deg);border:6px solid #FFF9F1;border-bottom-width:18px;border-radius:4px;background:linear-gradient(145deg,#A8B9C4,#E7C9A7 58%,#71816D);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+@keyframes mascot-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+.mobile-welcome-copy{position:relative;z-index:1}
+.mobile-welcome-copy h1{font-size:clamp(48px,7vw,78px);letter-spacing:-.065em}
+.mobile-welcome-copy>p:last-of-type{font-size:13px;line-height:1.9}
+.mobile-create-button{background:#FFF7EC;color:#242220;border-radius:999px;max-width:360px}
+.mobile-create-icon{border-radius:50%;background:#F2BD43;color:#242220}
+.live-wall-launch{background:#E7EFE3;border:1px solid rgba(130,167,124,.32);color:#496B45;border-radius:999px}
+.live-room-banner{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:18px;padding:24px;background:linear-gradient(135deg,#242220,#35302B)}
+.live-room-banner-icon{width:108px;height:108px;background:#FFF7EC;border-radius:28px;display:grid;place-items:center;overflow:hidden}
+.live-room-banner-icon img{width:120%;height:120%;object-fit:contain}
+.live-room-steps article{padding:20px 18px;box-shadow:0 7px 18px rgba(37,35,33,.045)}
+.live-room-steps article strong{display:block;font-size:16px;letter-spacing:-.02em;margin:8px 0 3px}
+.live-room-steps article small{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.1em;color:#9A8170}
+.live-room-steps article p{font-size:11px;line-height:1.75;color:#75685E}
+.live-room-device-list span{background:#F4EEE6;border:1px solid rgba(37,35,33,.12);padding:8px 12px;font-size:9px}
+.live-room-notice{padding:17px 18px;border:1px solid rgba(37,35,33,.1)}
+.live-room-notice strong{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:#688564}
+.develop-emblem{width:142px;height:142px;background:#252321;overflow:hidden;box-shadow:0 12px 30px rgba(37,35,33,.16)}
+.develop-emblem img{width:130%;height:130%;object-fit:contain}
+.empty-icon{width:86px;height:86px;overflow:hidden;background:#252321}
+.empty-icon img{width:125%;height:125%;object-fit:contain}
+.shoot-screen{background:#242220}
+.shoot-topbar{background:#242220}
+.viewfinder-wrap{border:6px solid #FFF7EC;box-shadow:0 0 0 1px rgba(242,189,67,.25),0 20px 45px rgba(0,0,0,.32)}
+.shoot-counter{background:#FFF0D0;color:#242220}
+.frame-dot.used{background:#E99A62}
+.film-status-panel{border-radius:18px}
+.shutter-button{width:82px;height:82px}
+.shutter-button span{width:64px;height:64px}
+.camera-settings.open,.camera-settings-content{background:#302C28}
+.camera-setting-row{background:#403A34;border-radius:12px}
+.camera-setting-row .setting-icon{color:#F2BD43}
+.live-wall-screen{background:#F4EEE6}
+.live-wall-intro h1{font-size:clamp(42px,7vw,72px);letter-spacing:-.06em}
+.live-wall-intro p{line-height:1.9}
+.live-wall-card{border-radius:24px}
+.live-wall-code{background:#FFF9F1;border:1px solid #D9CCBE;min-height:56px}
+.live-wall-display{background:#242220;color:#FFF7EC;border-radius:24px;padding:22px;margin-top:26px}
+.live-wall-display .section-heading h2,.live-wall-display .section-heading p{color:#FFF7EC}
+.live-wall-grid figure{margin:0;overflow:hidden;border-radius:10px;background:#37322D}
+.live-wall-grid figcaption{padding:7px 9px;font-size:8px;color:#D8CFC5}
+.primary-button,.submit-button,.develop-button{background:#242220;color:#FFF7EC;border:1px solid rgba(255,255,255,.08);min-height:50px}
+.primary-button:hover,.submit-button:hover,.develop-button:hover{background:#F2BD43;color:#242220}
+.text-button{border-radius:999px}
+.filter-option{background:#F3ECE3;border-radius:15px}
+.filter-option.selected{background:#FFF1D0;border-color:#E5B94E}
+@media(max-width:760px){
+ .mobile-welcome{grid-template-columns:1fr;min-height:0;gap:0;padding:27px 22px 48px;border-radius:22px}
+ .mobile-welcome-art{grid-row:1;min-height:185px;max-height:205px}
+ .mobile-welcome-art img{width:min(72%,260px);max-height:195px}
+ .mascot-photo-card{width:45px;height:57px;right:17%;bottom:10%;border-width:4px;border-bottom-width:13px}
+ .mobile-welcome-copy{grid-row:2}
+ .mobile-welcome-copy h1{font-size:clamp(49px,13vw,66px);margin:10px 0}
+ .mobile-create-button{width:100%;max-width:none}
+ .live-room-banner{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:16px}
+ .live-room-banner-icon{width:72px;height:72px;border-radius:20px}
+ .live-room-banner h2{font-size:17px}
+ .live-room-banner p{font-size:10px;line-height:1.6}
+ .live-room-steps{grid-template-columns:1fr;gap:9px}
+ .live-room-steps article{display:grid;grid-template-columns:34px 1fr;column-gap:9px;padding:13px}
+ .live-room-steps article>span{grid-row:span 2}
+ .live-room-steps article strong{margin:0}
+ .live-room-steps article p{grid-column:2;margin:4px 0 0}
+ .develop-emblem{width:112px;height:112px}
+ .live-wall-display{padding:15px 12px}
+}
+@media(min-width:761px){
+ .mobile-welcome{min-height:390px}
+ .mobile-welcome-art{grid-column:2;grid-row:1}
+ .mobile-welcome-copy{grid-column:1;grid-row:1}
+}
