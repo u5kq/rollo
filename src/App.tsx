@@ -155,7 +155,7 @@ function App() {
     const capabilities = track.getCapabilities() as MediaTrackCapabilities & { torch?: boolean }
     if (capabilities.torch) {
       try {
-        await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] })
+        await track.applyConstraints({ advanced: [{ torch: next } as unknown as MediaTrackConstraintSet] })
       } catch {
         setCameraError('LEDフラッシュを切り替えられませんでした。この端末では非対応の場合があります。')
       }
@@ -255,6 +255,7 @@ function App() {
         image: blob,
       })
       setFrameCount((count) => count + 1)
+      setSelectedFilter(activeCamera.defaultFilter)
       setCameraError('')
     } catch {
       setCameraError('写真を保存できませんでした。端末の空き容量を確認してください。')
