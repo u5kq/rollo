@@ -351,3 +351,30 @@
 :where(button,a,input,select,textarea,[role="switch"]):focus-visible{outline:2px solid #D98A45;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+/* PHASE 25 — LIVE WALL WEBRTC EXPERIMENT */
+.live-wall-launch{display:flex;align-items:center;justify-content:center;gap:9px;width:min(920px,calc(100% - 40px));margin:18px auto;padding:13px 16px;border:1px solid rgba(121,84,61,.28);background:#E9DDCB;color:#79543D;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.08em;cursor:pointer}
+.live-wall-screen{min-height:100vh;background:#F4EBDD;color:#29231F}
+.live-wall-content{width:min(900px,calc(100% - 36px));margin:0 auto;padding:34px 0 80px}
+.live-wall-intro{padding:20px 0 28px}
+.live-wall-intro h1{font-family:Georgia,serif;font-size:clamp(48px,9vw,82px);font-weight:400;line-height:.95;margin:18px 0}
+.live-wall-intro h1 em{color:#D98A45;font-weight:400}
+.live-wall-intro p{font-size:13px;line-height:1.9;color:#79543D}
+.live-wall-intro p span{font-size:10px;color:#8D7C6C}
+.live-wall-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.live-wall-mode button{padding:13px 10px;border:1px solid rgba(121,84,61,.25);background:transparent;color:#79543D;font-family:'DM Mono',monospace;font-size:9px;cursor:pointer}
+.live-wall-mode button.selected{background:#302820;color:#F4EBDD;border-color:#302820}
+.live-wall-card{display:grid;gap:12px;padding:20px;background:#E9DDCB;border:1px solid rgba(121,84,61,.16)}
+.live-wall-card>p{margin:0;color:#79543D;font-size:12px;line-height:1.8}
+.live-wall-code{width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid rgba(121,84,61,.3);border-radius:0;background:#F8F2E8;color:#29231F;font:10px/1.5 'DM Mono',monospace;overflow-wrap:anywhere}
+.live-wall-status{padding:12px 14px;background:#302820;color:#F4EBDD;font-size:11px;line-height:1.7}
+.live-wall-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 28px}
+.live-wall-display{padding-top:18px;border-top:1px solid rgba(121,84,61,.25)}
+.live-wall-display .section-heading h2{font-family:Georgia,serif;font-size:36px;font-weight:400}
+.live-wall-display .section-heading h2 span{font:9px 'DM Mono',monospace;color:#8D7C6C}
+.live-wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.live-wall-grid figure{margin:0;padding:7px;background:#E9DDCB}
+.live-wall-grid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#302820}
+.live-wall-grid figcaption{padding:7px 2px 2px;font:8px 'DM Mono',monospace;color:#79543D}
+.live-wall-warning{margin-top:24px;padding:14px;border:1px solid rgba(121,84,61,.2);color:#79543D;font-size:9px;line-height:1.8}
+@media(max-width:650px){.live-wall-launch{width:calc(100% - 28px);font-size:8px}.live-wall-content{width:calc(100% - 28px);padding-top:20px}.live-wall-card{padding:15px}.live-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-wall-actions{align-items:stretch;flex-direction:column}.live-wall-actions button{width:100%}}
+
