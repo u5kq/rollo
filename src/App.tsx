@@ -76,7 +76,7 @@ function App() {
       stream?.getTracks().forEach((track) => track.stop())
       setStream(null)
     }
-  }, [activeCamera?.id])
+  }, [activeCamera?.id, activeCamera?.developedAt])
 
   const developDuration = presets.find((item) => item.id === activeCamera?.developPreset)?.duration ?? '3 hours'
   const developMilliseconds: Record<DevelopPresetId, number> = { QUICK: 15 * 60_000, SHORT: 60 * 60_000, STANDARD: 3 * 60 * 60_000, SLOW: 12 * 60 * 60_000, CLASSIC: 24 * 60 * 60_000 }
