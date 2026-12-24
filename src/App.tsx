@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Aperture, ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X, Zap, ZapOff } from 'lucide-react'
+import { Aperture, ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
