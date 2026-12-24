@@ -345,3 +345,9 @@
 .camera-config-share button:focus-visible{outline:2px solid #D98A45;outline-offset:3px}
 @media(max-width:650px){.camera-config-share{width:calc(100% - 28px);margin-bottom:8px}.camera-config-share button{min-height:38px;font-size:7px;padding:8px 10px}}
 
+/* PHASE 22–24 — MOBILE CONNECTION, PRIVACY & ACCESSIBILITY */
+.mobile-config-import{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;padding:11px 12px;border:1px solid rgba(121,84,61,.28);background:transparent;color:#79543D;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.06em;cursor:pointer}
+.mobile-config-import:disabled{opacity:.55;cursor:not-allowed}
+:where(button,a,input,select,textarea,[role="switch"]):focus-visible{outline:2px solid #D98A45;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
