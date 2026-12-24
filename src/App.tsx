@@ -870,8 +870,8 @@ function App() {
                   {challengePersonalThemes.map((theme, index) => <input key={index} className="text-input" value={theme} maxLength={40} placeholder={`個人テーマ ${index + 1}`} onChange={(event) => setChallengePersonalThemes((current) => current.map((value, itemIndex) => itemIndex === index ? event.target.value : value))} />)}
                 </div>
               </section>}
-              <div className="toggle-row"><div><strong><Users size={15} /> LIVE WALL</strong><small>共有ディスプレイ機能は準備中です。 · SHARED DISPLAY IS NOT AVAILABLE YET.</small></div><button type="button" role="switch" aria-checked={liveWall} className={liveWall ? 'toggle active' : 'toggle'} onClick={() => setLiveWall(!liveWall)}><span /></button></div>
-              {liveWall && <p className="notice">LIVE WALLは開発中です。現在のGitHub Pages版では端末間のリアルタイム共有はできません。 · LIVE WALL IS IN DEVELOPMENT; REAL-TIME DEVICE SYNC IS NOT AVAILABLE IN THIS VERSION.</p>}
+              <div className="toggle-row"><div><strong><Users size={15} /> LIVE WALL</strong><small>接続中は撮影した写真が表示端末へすぐ送信されます。 · PHOTOS SEND IMMEDIATELY WHEN CONNECTED.</small></div><button type="button" role="switch" aria-checked={liveWall} className={liveWall ? 'toggle active' : 'toggle'} onClick={() => setLiveWall(!liveWall)}><span /></button></div>
+              {liveWall && <p className="notice">LIVE WALLは試作版です。同じWi-Fiでの1対1接続を検証中です。 · EXPERIMENTAL: ONE-TO-ONE SAME-WI-FI CONNECTION IS UNDER TEST.</p>}
               <button className="primary-button submit-button" type="submit">Create camera <ArrowRight size={16} /></button>
               <p className="local-note"><Clock3 size={12} /> Saved on this device for now</p>
             </form>
