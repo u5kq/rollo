@@ -13,7 +13,7 @@ export default function LiveRoom({ onClose }: Props) {
   const [role, setRole] = useState<'host' | 'guest'>(initialRoom ? 'guest' : 'host')
   const [joinUrl, setJoinUrl] = useState('')
   const [qr, setQr] = useState('')
-  const [status, setStatus] = useState(initialRoom ? '参加の準備ができました。' : '同じWi-Fiでルームを作成できます。')
+  const [status, setStatus] = useState(initialRoom ? '参加の準備ができました。' : '同じWi-Fi内だけで写真を交換するモードです。')
   const [guestCount, setGuestCount] = useState(0)
   const [consent, setConsent] = useState(false)
   const [joined, setJoined] = useState(false)
@@ -83,27 +83,27 @@ export default function LiveRoom({ onClose }: Props) {
     await pc.setLocalDescription(offer)
     await waitIce(pc)
     send({type:'offer',to:hostId,payload:pc.localDescription || offer})
-    setStatus('表示端末に接続しています…')
+    setStatus('表示端末との直接接続を準備しています…')
   }
 
   function connect(room: string, as: 'host'|'guest', token?: string) {
     if (!SIGNAL_BASE) {
-      setStatus('接続サーバーのURLが未設定です。Cloudflare Workerの公開後に利用できます。')
+      setStatus('クラウド接続は使用しません。Wi-Fi内の端末同士をつなぐローカル接続機能は、現在実装準備中です。')
       return
     }
     socketRef.current?.close()
     const base = SIGNAL_BASE.replace(/^https:/,'wss:').replace(/^http:/,'ws:')
     const socket = new WebSocket(`${base}/api/rooms/${room}/signal?role=${as}${as === 'host' && token ? `&token=${encodeURIComponent(token)}` : ''}`)
     socketRef.current = socket
-    socket.onopen = () => setStatus('ルームに接続しています…')
+    socket.onopen = () => setStatus('ローカル接続の準備を確認しています…')
     socket.onerror = () => setStatus('接続できません。サーバー設定を確認してください。')
-    socket.onclose = () => setStatus('ルームとの接続が終了しました。')
+    socket.onclose = () => setStatus('ローカル接続が終了しました。')
     socket.onmessage = async event => {
       try {
         const message = JSON.parse(String(event.data)) as Signal
         if (message.type === 'ready') {
           if (as === 'guest' && message.hostPeerId) await makeGuestOffer(message.hostPeerId)
-          if (as === 'host') setStatus('QRコードを読み取って参加してください。')
+          if (as === 'host') setStatus('同じWi-Fiに接続した端末をQRで招待します。')
           return
         }
         if (message.type === 'host-ready' && as === 'guest' && message.hostPeerId) {
@@ -123,7 +123,7 @@ export default function LiveRoom({ onClose }: Props) {
           await pc.setLocalDescription(answer)
           await waitIce(pc)
           send({type:'answer',to:peerId,payload:pc.localDescription || answer})
-          setStatus('参加端末と接続しています。')
+          setStatus('参加端末との直接接続を準備しています。')
           return
         }
         if (message.type === 'answer' && message.from && message.payload) {
@@ -140,9 +140,9 @@ export default function LiveRoom({ onClose }: Props) {
   }
 
   async function createRoom() {
-    if (!SIGNAL_BASE) { setStatus('接続サーバーが未設定です。公開設定が完了すると使えるようになります。'); return }
+    if (!SIGNAL_BASE) { setStatus('クラウドを使わない方針に変更しました。現在のWeb版ではローカル待受機能がないため、まだルームを作成できません。'); return }
     try {
-      setStatus('ルームを作成しています…')
+      setStatus('Wi-Fi内の接続準備を確認しています…')
       const response = await fetch(`${SIGNAL_BASE}/api/rooms`,{method:'POST'})
       if (!response.ok) throw new Error('create failed')
       const data = await response.json() as {roomId:string;hostToken:string}
@@ -174,7 +174,7 @@ export default function LiveRoom({ onClose }: Props) {
     const channel = channelRef.current
     const video = videoRef.current
     if (!channel || channel.readyState !== 'open' || !video || !video.videoWidth) {
-      setStatus('表示端末との接続が完了してから撮影してください。')
+      setStatus('Wi-Fi内の直接接続が完了してから撮影してください。')
       return
     }
     const canvas = document.createElement('canvas')
@@ -242,7 +242,7 @@ export default function LiveRoom({ onClose }: Props) {
         {!joined ? <section className="live-wall-card"><label className="field-label" htmlFor="rollo-guest-name">表示名 · DISPLAY NAME</label><input id="rollo-guest-name" className="text-input" value={guestName} maxLength={24} onChange={e=>setGuestName(e.target.value)} placeholder="Guest"/><label className="live-room-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>撮影した写真がこのルームの表示画面にすぐ送信されることを確認しました。</span></label><button className="primary-button" disabled={!consent} onClick={joinRoom}>同意して参加する <ArrowLeft size={15}/></button></section> : <section className="live-wall-card"><span className="field-label">CAMERA · 撮影端末</span><video ref={videoRef} className="guest-camera-preview" autoPlay playsInline muted/><button className="primary-button" onClick={() => void openCamera()}><Camera size={16}/> カメラを開く</button><button className="primary-button guest-capture-button" disabled={!cameraReady} onClick={() => void captureAndSend()}><Camera size={16}/> 撮影して送信</button><p className="live-wall-status">送信した写真：{framesSent}枚</p></section>}
       </section>}
       <p className="live-wall-status" role="status"><Wifi size={14}/> {status}</p>
-      <div className="live-room-notice"><strong>LAN-FIRST · 同じWi-Fiを優先</strong><p>写真はWebRTCの端末間データ通信で送信します。接続管理には短時間のルームサーバーを使います。Wi-Fiの端末間通信が制限されている場合は接続できないことがあります。</p></div>
+      <div className="live-room-notice"><strong>WI-FI ONLY · 同じWi-Fi内だけ</strong><p>写真はWebRTCの端末間データ通信で送信します。クラウドサーバー・外部中継・インターネット経由の写真転送は使用しません。Wi-Fiの端末間通信が制限されている場合は接続できないことがあります。</p></div>
       <button className="text-button live-room-advanced" onClick={leave}><X size={14}/> ルームを終了・退出する</button>
     </section>
   </main>
