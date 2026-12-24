@@ -33,6 +33,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
   const peersRef = useRef<RTCPeerConnection[]>([])
   const channelsRef = useRef<RTCDataChannel[]>([])
   const currentInviteRef = useRef<HostInvite|null>(null)
+  const hostPeersRef = useRef<Map<string, RTCPeerConnection>>(new Map())
   const wallChannelRef = useRef<BroadcastChannel|null>(null)
 
   useEffect(() => {
@@ -55,13 +56,13 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
     else tab.opener = null
   }
 
-  function attachPhotoChannel(channel: RTCDataChannel, side: 'host'|'guest') {
+  function attachPhotoChannel(channel: RTCDataChannel, side: 'host'|'guest', peerId?: string) {
     let incoming: { id: string; name: string; chunks: ArrayBuffer[] } | null = null
     channel.binaryType = 'arraybuffer'
     channelsRef.current.push(channel)
     channel.onopen = () => {
       setConnected(true)
-      if (side === 'host') setConnectedCount(v => v + 1)
+      if (side === 'host') setConnectedCount([...hostPeersRef.current.values()].filter(peer => peer.connectionState === 'connected').length)
       setStatus(side === 'host' ? 'カメラ端末が接続しました。写真を待っています。' : '接続完了！カメラを開いて撮影できます。')
     }
     channel.onmessage = event => {
@@ -81,16 +82,31 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
         } catch { setStatus('写真データを読み取れませんでした。') }
       } else if (event.data instanceof ArrayBuffer && incoming) incoming.chunks.push(event.data)
     }
-    channel.onclose = () => setStatus('端末との接続が終了しました。')
+    channel.onclose = () => {
+      if (side === 'host' && peerId) {
+        hostPeersRef.current.delete(peerId)
+        setConnectedCount([...hostPeersRef.current.values()].filter(peer => peer.connectionState === 'connected').length)
+      }
+      setStatus('端末との接続が終了しました。')
+    }
   }
 
   async function createInvite() {
+    if (hostPeersRef.current.size >= 4) {
+      setError('接続上限です。LIVE WALLを含めて最大5台まで参加できます。')
+      return
+    }
+    if (currentInviteRef.current && currentInviteRef.current.channel.readyState !== 'open' && currentInviteRef.current.connection.connectionState !== 'closed') {
+      setError('現在の招待QRを先に接続してください。')
+      return
+    }
     try {
       setError('')
       const next = await createHostInvite(crypto.randomUUID().slice(0, 8).toUpperCase())
       currentInviteRef.current = next
       peersRef.current.push(next.connection)
-      attachPhotoChannel(next.channel, 'host')
+      hostPeersRef.current.set(next.peerId, next.connection)
+      attachPhotoChannel(next.channel, 'host', next.peerId)
       setInvite(next)
       setInviteImage(await QRCode.toDataURL(next.qrText, { width: 320, margin: 2, errorCorrectionLevel: 'L', color: { dark: '#29231F', light: '#FFF9F0' } }))
       setMode('host')
@@ -145,12 +161,15 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
         setMode('guest')
         setStatus('応答QRをホスト側で読み取ってください。')
       } else if (currentInviteRef.current) {
-        const pc = await acceptGuestResponse(currentInviteRef.current, value)
+        const acceptedInvite = currentInviteRef.current
+        const pc = await acceptGuestResponse(acceptedInvite, value)
+        currentInviteRef.current = null
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'failed') setError('接続できません。同じWi-Fiか、端末間通信が許可されているか確認してください。')
           else if (pc.connectionState === 'connected') setStatus('直接接続が完了しました。')
         }
         setStatus('応答を受け取りました。直接接続を確認しています…')
+        if (hostPeersRef.current.size < 4) void createInvite()
       }
     } catch (e) { setError(e instanceof Error ? e.message : 'QRコードを読み取れませんでした。') }
   }
@@ -212,7 +231,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
   if (!visible) return null
 
   if (inline) return <section className="wall-connect-panel">
-    <div className="wall-connect-heading"><div><span className="field-label">LOCAL CONNECTION · NO CLOUD</span><h2>端末をつなぐ</h2><p>同じWi-Fiの端末でQRを読み取ってください。</p></div><span className="local-only-pill">{connectedCount} CONNECTED</span></div>
+    <div className="wall-connect-heading"><div><span className="field-label">LOCAL CONNECTION · NO CLOUD</span><h2>端末をつなぐ</h2><p>同じWi-Fiの端末でQRを読み取ってください。</p></div><span className="local-only-pill">{connectedCount}/4 CAMERAS</span></div>
     <div className="wall-connect-body">
       <div className="wall-connect-qr-wrap">{inviteImage ? <img className="local-pairing-qr" src={inviteImage} alt="接続用QRコード"/> : <div className="wall-qr-loading">QRを準備中…</div>}<span>① 相手がこのQRを読み取る</span></div>
       <div className="wall-connect-actions"><button className="primary-button" onClick={() => void startScan('answer')}><Camera size={16}/> ② 相手の応答QRを読み取る</button><button className="secondary-button" onClick={() => void createInvite()}><QrCode size={16}/> QRを更新</button><p className="wall-connect-status"><CheckCircle2 size={15}/> {status}</p>{error && <p className="local-pairing-error" role="alert">{error}</p>}</div>
@@ -256,7 +275,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
       <p>参加端末で読み取ると応答QRが表示されます。続けて下のボタンから読み取ってください。</p>
       <button className="primary-button" onClick={() => void startScan('answer')}><Camera size={16}/> 応答QRを読み取る</button>
       <button className="text-button" onClick={() => void copyCurrent()}><Copy size={14}/> 接続情報をコピー</button>
-      <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}台</div>
+      <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}/4台（表示端末を含め最大5台）</div>
       <button className="text-button" onClick={() => void createInvite()}>＋ 別の端末を招待</button>
       <button className="primary-button local-open-wall" onClick={openLiveWallTab}><ImageIcon size={17}/> LIVE WALLを別タブで開く <span>OPEN NEW TAB ↗</span></button>
       <section className="local-photo-wall"><div className="field-label">LIVE WALL PREVIEW · 届いた写真 {photos.length}枚</div>
@@ -292,7 +311,7 @@ export default function LocalQrPairing({ onClose, visible, inline = false, onPho
     </div>}
     {error && <p className="local-pairing-error" role="alert">{error}</p>}
     <p className="local-pairing-foot" role="status">{status}</p>
-    <p className="local-pairing-footnote">写真は接続した端末間で直接送信します。クラウド・外部中継は使用しません。Wi-Fi側で端末間通信が禁止されている場合は接続できません。</p>
+    <p className="local-pairing-footnote">表示端末1台＋カメラ端末最大4台（合計5台）。写真は接続した端末間で直接送信します。クラウド・外部中継は使用しません。Wi-Fi側で端末間通信が禁止されている場合は接続できません。</p>
     </>}
   </main>
 }
