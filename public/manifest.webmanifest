@@ -2,7 +2,7 @@
   "id": "/rollo/",
   "name": "ROLLO — Life, in film.",
   "short_name": "ROLLO",
-  "description": "A digital disposable camera experience by folio.",
+  "description": "A cute digital disposable camera for capturing, sharing, and developing memories together.",
   "lang": "ja",
   "start_url": "/rollo/",
   "scope": "/rollo/",
@@ -15,7 +15,7 @@
       "src": "/rollo/icons/rollo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
