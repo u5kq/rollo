@@ -106,3 +106,14 @@ Use a star topology:
 - Host can pause, remove, clear, and close; guests can leave.
 - Wi-Fi interruption produces a clear reconnect state without losing unsent local photos.
 - The UI distinguishes signaling-connected, data-channel-connected, and verified-local-path states.
+
+
+## Signaling service scaffold (2026-12-24)
+
+A Cloudflare Worker + Durable Object starter has been added under `workers/rollo-room/`.
+
+- `src/index.ts`: short-lived room creation and WebSocket signaling relay.
+- `wrangler.toml`: Durable Object binding and migration.
+- `README.md`: deployment notes and scope.
+
+This is source code only. It has **not** been deployed to a Cloudflare account, and the ROLLO frontend has **not** been connected to its endpoint. The current QR artwork remains a non-scannable visual preview. The Worker relays signaling metadata only; it does not receive photo files. LAN-only multi-peer transfer still requires frontend integration, ICE-path verification, and device testing.
