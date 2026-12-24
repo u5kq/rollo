@@ -95,7 +95,7 @@ function App() {
       videoRef.current.srcObject = stream
       void videoRef.current.play().catch(() => setCameraError('カメラ映像を開始できません。もう一度お試しください。'))
     }
-  }, [stream])
+  }, [stream, showLiveWall])
 
   useEffect(() => {
     if (!activeCamera) return
