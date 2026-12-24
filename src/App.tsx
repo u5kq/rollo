@@ -632,6 +632,29 @@ function App() {
     }
   }
 
+  if (showLiveWall) return (
+    <main className="live-wall-screen">
+      <header className="shoot-topbar"><button className="shoot-back" onClick={() => setShowLiveWall(false)} aria-label="Back"><ArrowLeft size={19}/></button><div><span className="shoot-camera-name">LIVE WALL</span><span className="shoot-subtitle">ROLLO · NETWORK EXPERIMENT</span></div><span className="shoot-counter">BETA</span></header>
+      <section className="live-wall-content">
+        <div className="live-wall-intro"><span className="eyebrow">SAME WI-FI EXPERIMENT · 同じWi-Fiで接続実験</span><h1>Moments,<br/><em>together.</em></h1><p>写真を撮ったら、すぐに大きな画面へ。<br/><span>Send each frame directly to a shared display.</span></p></div>
+        <div className="live-wall-mode"><button className={liveWallMode === 'display' ? 'selected' : ''} onClick={() => setLiveWallMode('display')}>表示端末 · DISPLAY</button><button className={liveWallMode === 'camera' ? 'selected' : ''} onClick={() => setLiveWallMode('camera')}>撮影端末 · CAMERA</button></div>
+        {liveWallMode === 'display' ? <section className="live-wall-card"><span className="field-label">01 · CREATE DISPLAY CONNECTION</span><p>この端末をテレビやプロジェクターにつないだ表示端末にします。</p><button className="primary-button" onClick={() => void startLiveWallDisplay()}>接続コードを作成 · CREATE OFFER</button>
+          {liveWallOffer && <><label className="field-label" htmlFor="live-offer">表示端末のコード · DISPLAY OFFER</label><textarea id="live-offer" className="live-wall-code" value={liveWallOffer} readOnly/><button className="text-button" onClick={() => void copyLiveWallCode(liveWallOffer)}>コードをコピー · COPY OFFER</button></>}
+          <label className="field-label" htmlFor="live-answer-display">撮影端末から返されたコード · CAMERA ANSWER</label><textarea id="live-answer-display" className="live-wall-code" value={liveWallAnswer} onChange={(event) => setLiveWallAnswer(event.target.value)} placeholder="撮影端末の返答コードを貼り付け"/>
+          <button className="primary-button" onClick={() => void applyLiveWallAnswer()} disabled={!liveWallAnswer.trim()}>接続する · CONNECT</button>
+        </section> : <section className="live-wall-card"><span className="field-label">01 · JOIN A DISPLAY</span><p>表示端末で作成したコードを貼り付けてください。</p><label className="field-label" htmlFor="live-offer-camera">表示端末のコード · DISPLAY OFFER</label><textarea id="live-offer-camera" className="live-wall-code" value={liveWallOffer} onChange={(event) => setLiveWallOffer(event.target.value)} placeholder="表示端末のコードを貼り付け"/>
+          <button className="primary-button" onClick={() => void createLiveWallCameraAnswer()} disabled={!liveWallOffer.trim()}>返答コードを作成 · CREATE ANSWER</button>
+          {liveWallAnswer && <><label className="field-label" htmlFor="live-answer-camera">撮影端末のコード · CAMERA ANSWER</label><textarea id="live-answer-camera" className="live-wall-code" value={liveWallAnswer} readOnly/><button className="text-button" onClick={() => void copyLiveWallCode(liveWallAnswer)}>返答をコピー · COPY ANSWER</button></>}
+        </section>}
+        <p className="live-wall-status" role="status">{liveWallStatus}</p>
+        <div className="live-wall-actions"><button className="text-button" onClick={closeLiveWallConnection}>接続を終了 · DISCONNECT</button><button className="primary-button" onClick={() => setShowLiveWall(false)}>戻る · BACK</button></div>
+        <section className="live-wall-display"><div className="section-heading"><div><p className="eyebrow">LIVE FRAMES · 届いた写真</p><h2>{liveWallImages.length} <span>PHOTOS</span></h2></div><button className="text-button" onClick={() => { liveWallImages.forEach((photo) => URL.revokeObjectURL(photo.url)); setLiveWallImages([]) }}>画面を消去 · CLEAR</button></div>
+          <div className="live-wall-grid">{liveWallImages.map((photo) => <figure key={photo.id}><img src={photo.url} alt="受信した写真 / Received photo"/><figcaption>{photo.name}</figcaption></figure>)}</div>
+        </section>
+        <p className="live-wall-warning">実験版：同じWi-Fiでの1対1接続を想定しています。接続コードは手動でコピー・貼り付けます。 · EXPERIMENTAL: ONE CAMERA TO ONE DISPLAY, MANUAL CODE EXCHANGE.</p>
+      </section>
+    </main>
+  )
   if (activeCamera) {
     const personalThemes = (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).slice(0, 3)
     const sharedThemeLabels = (activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id)
@@ -718,7 +741,7 @@ function App() {
           <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
           <span className="shoot-counter">{String(frameCount).padStart(2, '0')}<i> / {activeCamera.frameLimit}</i></span>
         </header>
-        <div className="camera-config-share"><button type="button" onClick={() => exportCameraConfig(activeCamera)}><Download size={13} /> カメラ設定を共有 · SHARE CAMERA SETUP</button></div>
+        <div className="camera-config-share"><button type="button" onClick={() => exportCameraConfig(activeCamera)}><Download size={13} /> カメラ設定を共有 · SHARE CAMERA SETUP</button></div><div className="camera-config-share"><button type="button" onClick={() => { setLiveWallMode("camera"); setShowLiveWall(true) }}><Users size={13}/> LIVE WALL 接続 · NETWORK LINK</button></div>
         <div className={filmAdvance ? "viewfinder-wrap film-advance" : "viewfinder-wrap"}>
           {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
             <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE · 撮影の準備</p><button className="primary-button" onClick={startCamera}>カメラを起動 · START CAMERA <ArrowRight size={15} /></button></div>
@@ -787,6 +810,7 @@ function App() {
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
         <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><button className="text-button desktop-only-action" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}>カメラ設定 · IMPORT CONFIG</button><input ref={cameraConfigInputRef} type="file" accept=".json,application/json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCameraConfig(file) }} /><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
+      <button className="live-wall-launch" onClick={() => { setLiveWallMode("display"); setShowLiveWall(true) }}><Users size={16}/> LIVE WALL · ネットワーク接続実験 <ArrowRight size={15}/></button>
       <section className="mobile-welcome" id="home">
         <div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
         <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button><button className="mobile-config-import" type="button" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}><Download size={14}/> カメラ設定を読み込む · IMPORT CAMERA SETUP</button>
