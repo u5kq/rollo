@@ -298,7 +298,7 @@ function App() {
       if (typeof event.data === 'string') {
         try { const m = JSON.parse(event.data) as { type?: string; id?: string; name?: string };
           if (m.type === 'photo-start' && m.id) liveWallIncomingRef.current = { id: m.id, name: m.name || 'ROLLO PHOTO', chunks: [] };
-          if (m.type === 'photo-end' && m.id === liveWallIncomingRef.current?.id) { const p = liveWallIncomingRef.current; const url = URL.createObjectURL(new Blob(p.chunks, { type: 'image/jpeg' })); setLiveWallImages((old) => [{ id: p.id, url, name: p.name }, ...old].slice(0, 60)); liveWallIncomingRef.current = null; setLiveWallStatus('写真を受信しました。 · PHOTO RECEIVED.') }
+          const pending = liveWallIncomingRef.current; if (m.type === 'photo-end' && pending && m.id === pending.id) { const url = URL.createObjectURL(new Blob(pending.chunks, { type: 'image/jpeg' })); setLiveWallImages((old) => [{ id: pending.id, url, name: pending.name }, ...old].slice(0, 60)); liveWallIncomingRef.current = null; setLiveWallStatus('写真を受信しました。 · PHOTO RECEIVED.') }
         } catch { /* Ignore invalid control packets. */ }
       } else if (event.data instanceof ArrayBuffer && liveWallIncomingRef.current) liveWallIncomingRef.current.chunks.push(event.data)
     }
