@@ -12,6 +12,7 @@ export default function LiveRoom({ onClose }: Props) {
   const [roomId, setRoomId] = useState(initialRoom)
   const [role, setRole] = useState<'host' | 'guest'>(initialRoom ? 'guest' : 'host')
   const [joinUrl, setJoinUrl] = useState('')
+  const [hostToken, setHostToken] = useState('')
   const [qr, setQr] = useState('')
   const [status, setStatus] = useState(initialRoom ? '参加の準備ができました。' : '同じWi-Fiでルームを作成できます。')
   const [guestCount, setGuestCount] = useState(0)
@@ -27,8 +28,9 @@ export default function LiveRoom({ onClose }: Props) {
   const channelRef = useRef<RTCDataChannel | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
 
-  function send(message: {type:string;to?:string;payload?:unknown}) {
+  function addRemoteIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const queued = pendingIceRef.current.get(peerId) || []; queued.push(candidate); pendingIceRef.current.set(peerId, queued); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushRemoteIce(peerId: string, pc: RTCPeerConnection) {\n    const queued = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of queued) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function send(message: {type:string;to?:string;payload?:unknown}) {
     const socket = socketRef.current
     if (!socket || socket.readyState !== WebSocket.OPEN) throw new Error('socket_not_ready')
     socket.send(JSON.stringify(message))
@@ -78,7 +80,7 @@ export default function LiveRoom({ onClose }: Props) {
     }
     socketRef.current?.close()
     const base = SIGNAL_BASE.replace(/^https:/,'wss:').replace(/^http:/,'ws:')
-    const socket = new WebSocket(`${base}/api/rooms/${room}/signal?role=${as}`)
+    const socket = new WebSocket(`${base}/api/rooms/${room}/signal?role=${as}${as === 'host' && token ? `&token=${encodeURIComponent(token)}` : ''}`)
     socketRef.current = socket
     socket.onopen = () => setStatus('ルームに接続しています…')
     socket.onerror = () => setStatus('接続できません。サーバー設定を確認してください。')
@@ -129,7 +131,7 @@ export default function LiveRoom({ onClose }: Props) {
       setStatus('ルームを作成しています…')
       const response = await fetch(`${SIGNAL_BASE}/api/rooms`,{method:'POST'})
       if (!response.ok) throw new Error('create failed')
-      const data = await response.json() as {roomId:string}
+      const data = await response.json() as {roomId:string;hostToken:string}
       const id = data.roomId
       const url = `${window.location.origin}${import.meta.env.BASE_URL}?join=${id}`
       const image = await QRCode.toDataURL(url,{width:300,margin:2,errorCorrectionLevel:'H',color:{dark:'#282522',light:'#FFF9F1'}})
