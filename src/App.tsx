@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, LockKeyhole, Plus, Sparkles, Users, X, Images } from 'lucide-react'
+import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, LockKeyhole, Plus, Sparkles, Users, X, Images, Settings, Camera, Wifi, Heart, Grid2X2 } from 'lucide-react'
 import JSZip from 'jszip'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
@@ -35,6 +35,10 @@ const filterCss: Record<FilterId, string> = {
 function App() {
   const [cameras, setCameras] = useState<CameraRecord[]>([])
   const [showCreate, setShowCreate] = useState(false)
+  const [mainTab, setMainTab] = useState<'home' | 'camera' | 'album'>('home')
+  const [showAppSettings, setShowAppSettings] = useState(false)
+  const [appHaptics, setAppHaptics] = useState(true)
+  const [appSound, setAppSound] = useState(true)
   const [name, setName] = useState('')
   const [frameLimit, setFrameLimit] = useState(24)
   const [filter, setFilter] = useState<FilterId>('CLASSIC')
@@ -828,37 +832,74 @@ function App() {
     <main className="app-shell">
       <header className="topbar app-topbar">
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
-        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><button className="text-button desktop-only-action" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}>カメラ設定 · IMPORT CONFIG</button><input ref={cameraConfigInputRef} type="file" accept=".json,application/json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCameraConfig(file) }} /><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
+        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="icon-button app-settings-trigger" aria-label="設定 / Settings" onClick={() => setShowAppSettings(true)}><Settings size={19}/></button><button className="text-button desktop-only-action" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "アルバムを読み込む · IMPORT"}</button><button className="text-button desktop-only-action" onClick={() => mergeInputRef.current?.click()} disabled={importing}>アルバムを統合 · MERGE</button><button className="text-button desktop-only-action" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}>カメラ設定 · IMPORT CONFIG</button><input ref={cameraConfigInputRef} type="file" accept=".json,application/json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCameraConfig(file) }} /><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button create-icon" aria-label="カメラを作成 / Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
       <button className="live-wall-launch" onClick={() => { setLiveWallMode("display"); setShowLiveWall(true) }}><Users size={16}/> LIVE WALL · ネットワーク接続実験 <ArrowRight size={15}/></button>
-      <section className="mobile-welcome" id="home">
-        <div className="mobile-welcome-art" aria-hidden="true"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /><span className="mascot-photo-card" /></div><div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
-        <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button><button className="mobile-config-import" type="button" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}><Download size={14}/> カメラ設定を読み込む · IMPORT CAMERA SETUP</button>
-      </section>
-      {importMessage && <p className="album-export-message" role="status">{importMessage}</p>}
-      <section className="section-block rolls-section" id="rolls">
-        <div className="section-heading"><div><p className="eyebrow">YOUR FILM ROLLS · あなたのカメラ</p><h2>マイカメラ<span>.</span></h2></div><span className="count-label">{String(cameras.length).padStart(2, '0')} 台</span></div>
-        {cameras.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><h3>最初のフィルムを始めよう。</h3><p>カメラを作成して、日々の瞬間を残しましょう。<br /><span>Make your first camera and capture life.</span></p><button className="text-button" onClick={() => setShowCreate(true)}>カメラを作成 · CREATE CAMERA <ArrowRight size={15} /></button></div>
-        ) : (
-          <div className="camera-list">{cameras.map((camera, index) => (
-            <button className="camera-card" key={camera.id} onClick={() => setActiveCamera(camera)}><div className="card-index">{String(index + 1).padStart(2, '0')}</div><div className="card-film"><Aperture size={25} strokeWidth={1.2} /></div><div className="card-info"><h3>{camera.name}</h3><p>{camera.frameLimit} frames <span>·</span> {camera.defaultFilter} <span>·</span> {presets.find((item) => item.id === camera.developPreset)?.duration}</p></div><span className="local-tag"><span /> ON THIS DEVICE</span><ChevronRight size={18} className="card-arrow" /></button>
-          ))}</div>
-        )}
-      </section>
-      <section className="manifesto desktop-manifesto"><p className="eyebrow">THE ROLLO WAY</p><div className="manifesto-grid">
-        <div><span className="manifesto-number">01</span><h3>Take<br /><em>less.</em></h3><p>A limited number of frames makes every shot count.</p></div>
-        <div><span className="manifesto-number">02</span><h3>Wait<br /><em>together.</em></h3><p>Let the anticipation become part of the memory.</p></div>
-        <div><span className="manifesto-number">03</span><h3>See it<br /><em>again.</em></h3><p>When the roll develops, relive the day as it was.</p></div>
-      </div></section>
+      {mainTab === 'album' ? (
+        <section className="library-screen screen-enter" aria-label="アルバムライブラリ">
+          <div className="library-heading"><span className="eyebrow">YOUR MEMORIES · 思い出のアルバム</span><h1>ALBUM<span>.</span></h1><p>現像が終わったフィルムを、ここから開けます。</p></div>
+          <div className="library-summary"><div><strong>{cameras.filter((camera) => Boolean(camera.developedAt)).length.toString().padStart(2,'0')}</strong><span>DEVELOPED ROLLS<br/>現像済みフィルム</span></div><div><strong>{cameras.filter((camera) => Boolean(camera.developedAt)).reduce((sum,camera)=>sum+camera.frameLimit,0)}</strong><span>FRAMES<br/>フィルム総枚数</span></div></div>
+          {cameras.filter((camera) => Boolean(camera.developedAt)).length === 0 ? (
+            <div className="library-empty"><img src="/rollo/illustrations/album-spark.svg" alt=""/><h2>思い出は、これから。</h2><p>現像が完了したフィルムがここに並びます。<br/>撮影して、現像して、もう一度会いにいこう。</p><button className="primary-button" onClick={()=>setMainTab('camera')}>マイカメラを見る <ArrowRight size={16}/></button></div>
+          ) : (
+            <div className="library-roll-grid">{cameras.filter((camera) => Boolean(camera.developedAt)).map((camera,index)=>(
+              <button className="library-roll-card" key={camera.id} onClick={()=>setActiveCamera(camera)}>
+                <div className="library-roll-art"><img src="/rollo/illustrations/album-spark.svg" alt=""/><span>ROLL NO. {String(index+1).padStart(2,'0')}</span></div>
+                <div className="library-roll-copy"><span className="field-label">DEVELOPED ALBUM</span><strong>{camera.name}</strong><small>{camera.frameLimit} FRAMES · {new Date(camera.developedAt!).toLocaleDateString('ja-JP')}</small></div><ArrowRight size={17}/>
+              </button>
+            ))}</div>
+          )}
+          <div className="library-footnote"><Heart size={13}/> MADE TO KEEP YOUR LITTLE MOMENTS.</div>
+        </section>
+      ) : (
+        <>
+          <section className="mobile-welcome" id="home">
+            <div className="mobile-welcome-art" aria-hidden="true"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /><span className="mascot-photo-card" /></div><div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
+            <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button><button className="mobile-config-import" type="button" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}><Download size={14}/> カメラ設定を読み込む · IMPORT CAMERA SETUP</button>
+          </section>
+          {importMessage && <p className="album-export-message" role="status">{importMessage}</p>}
+          <section className="section-block rolls-section" id="rolls">
+            <div className="section-heading"><div><p className="eyebrow">YOUR FILM ROLLS · あなたのカメラ</p><h2>{mainTab === 'camera' ? 'マイカメラ' : 'マイカメラ'}<span>.</span></h2></div><span className="count-label">{String(cameras.length).padStart(2, '0')} 台</span></div>
+            {cameras.length === 0 ? (
+              <div className="empty-state"><div className="empty-icon"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><h3>最初のフィルムを始めよう。</h3><p>カメラを作成して、日々の瞬間を残しましょう。<br /><span>Make your first camera and capture life.</span></p><button className="text-button" onClick={() => setShowCreate(true)}>カメラを作成 · CREATE CAMERA <ArrowRight size={15} /></button></div>
+            ) : (
+              <div className="camera-list">{cameras.map((camera, index) => (
+                <button className="camera-card" key={camera.id} onClick={() => setActiveCamera(camera)}><div className="card-index">{String(index + 1).padStart(2, '0')}</div><div className="card-film"><Aperture size={25} strokeWidth={1.2} /></div><div className="card-info"><h3>{camera.name}</h3><p>{camera.frameLimit} frames <span>·</span> {camera.defaultFilter} <span>·</span> {presets.find((item) => item.id === camera.developPreset)?.duration}</p></div><span className="local-tag"><span /> ON THIS DEVICE</span><ChevronRight size={18} className="card-arrow" /></button>
+              ))}</div>
+            )}
+          </section>
+          <section className="manifesto desktop-manifesto"><p className="eyebrow">THE ROLLO WAY</p><div className="manifesto-grid">
+            <div><span className="manifesto-number">01</span><h3>Take<br /><em>less.</em></h3><p>A limited number of frames makes every shot count.</p></div>
+            <div><span className="manifesto-number">02</span><h3>Wait<br /><em>together.</em></h3><p>Let the anticipation become part of the memory.</p></div>
+            <div><span className="manifesto-number">03</span><h3>See it<br /><em>again.</em></h3><p>When the roll develops, relive the day as it was.</p></div>
+          </div></section>
+        </>
+      )}
       <footer className="footer"><a className="wordmark" href="#home">rollo<span>.</span></a><span>Life, in film.</span><span>この端末内に保存 · STORED ON THIS DEVICE</span><span>MADE WITH CARE BY FOLIO.</span></footer>
 
       <nav className="mobile-tabbar" aria-label="メインメニュー / Main navigation">
-        <button className="mobile-tab active" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><Home size={19}/><span>ホーム</span><small>HOME</small></button>
-        <button className="mobile-tab" onClick={() => document.getElementById('rolls')?.scrollIntoView({ behavior: 'smooth' })}><Images size={19}/><span>マイカメラ</span><small>MY ROLLS</small></button>
-        <button className="mobile-tab" onClick={() => setShowCreate(true)}><Plus size={21}/><span>新規作成</span><small>CREATE</small></button>
-        <button className="mobile-tab" onClick={() => importInputRef.current?.click()}><Download size={18}/><span>読み込む</span><small>IMPORT</small></button>
+        <button className={mainTab === 'home' ? 'mobile-tab active' : 'mobile-tab'} onClick={() => { setMainTab('home'); window.scrollTo({top:0,behavior:'smooth'}) }}><Home size={19}/><span>ホーム</span><small>HOME</small></button>
+        <button className={mainTab === 'camera' ? 'mobile-tab active' : 'mobile-tab'} onClick={() => { setMainTab('camera'); document.getElementById('rolls')?.scrollIntoView({behavior:'smooth'}) }}><Camera size={19}/><span>カメラ</span><small>CAMERA</small></button>
+        <button className="mobile-tab mobile-tab-create" onClick={() => setShowCreate(true)} aria-label="新しいカメラを作成"><span className="tab-create-disc"><Plus size={23}/></span><small>CREATE</small></button>
+        <button className={mainTab === 'album' ? 'mobile-tab active' : 'mobile-tab'} onClick={() => { setMainTab('album'); window.scrollTo({top:0,behavior:'smooth'}) }}><Images size={19}/><span>アルバム</span><small>ALBUM</small></button>
+        <button className="mobile-tab" onClick={() => { setLiveWallMode('display'); setLiveWallAdvanced(false); setShowLiveWall(true) }}><Wifi size={19}/><span>LIVE WALL</span><small>SHARE</small></button>
       </nav>
+      {showAppSettings && <div className="app-settings-backdrop" role="presentation" onMouseDown={(event)=>{if(event.target===event.currentTarget)setShowAppSettings(false)}}>
+        <section className="app-settings-sheet screen-enter" role="dialog" aria-modal="true" aria-labelledby="app-settings-title">
+          <div className="app-settings-head"><div><span className="eyebrow">PREFERENCES · アプリ設定</span><h2 id="app-settings-title">SETTINGS<span>.</span></h2></div><button className="icon-button" onClick={()=>setShowAppSettings(false)} aria-label="閉じる"><X size={19}/></button></div>
+          <div className="app-settings-group"><span className="app-settings-group-title">APP EXPERIENCE · 操作</span>
+            <div className="app-setting-row"><div><strong>シャッター音 · SHUTTER SOUND</strong><small>撮影時のサウンドフィードバック</small></div><button className={appSound?'setting-switch active':'setting-switch'} role="switch" aria-checked={appSound} onClick={()=>setAppSound(v=>!v)}><span/></button></div>
+            <div className="app-setting-row"><div><strong>触覚フィードバック · HAPTICS</strong><small>対応端末で軽い振動を使用</small></div><button className={appHaptics?'setting-switch active':'setting-switch'} role="switch" aria-checked={appHaptics} onClick={()=>setAppHaptics(v=>!v)}><span/></button></div>
+          </div>
+          <div className="app-settings-group"><span className="app-settings-group-title">YOUR DATA · データ管理</span>
+            <button className="app-settings-action" onClick={()=>{setShowAppSettings(false);importInputRef.current?.click()}}><Images size={17}/><span><strong>アルバムを読み込む</strong><small>IMPORT PHOTO ALBUM · ZIP</small></span><ArrowRight size={16}/></button>
+            <button className="app-settings-action" onClick={()=>{setShowAppSettings(false);mergeInputRef.current?.click()}}><Grid2X2 size={17}/><span><strong>アルバムを統合する</strong><small>MERGE MULTIPLE ALBUMS</small></span><ArrowRight size={16}/></button>
+            <button className="app-settings-action" onClick={()=>{setShowAppSettings(false);cameraConfigInputRef.current?.click()}}><Download size={17}/><span><strong>カメラ設定を読み込む</strong><small>IMPORT CAMERA SETUP</small></span><ArrowRight size={16}/></button>
+          </div>
+          <div className="app-settings-storage"><Wifi size={17}/><div><strong>この端末に保存中</strong><small>写真とカメラは、このブラウザのローカル領域に保存されます。</small></div><span>LOCAL</span></div>
+          <p className="app-settings-version">ROLLO. · LIFE, IN FILM. <span>MADE BY FOLIO.</span></p>
+        </section>
+      </div>}
       {showCreate && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowCreate(false) }}>
         <section className="create-panel" role="dialog" aria-modal="true" aria-labelledby="create-title">
           <div className="panel-top"><span className="eyebrow">A NEW ROLL BEGINS</span><button className="icon-button close-button" onClick={() => setShowCreate(false)} aria-label="Close"><X size={19} /></button></div>
