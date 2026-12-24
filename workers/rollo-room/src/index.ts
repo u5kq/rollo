@@ -77,7 +77,10 @@ export class RolloRoom {
     if (role === 'host' && url.searchParams.get('token') !== await this.state.storage.get<string>('hostToken')) {
       return new Response('Unauthorized host', { status: 401 })
     }
-    if (role === 'guest' && [...this.sockets.values()].filter(peer => peer.role === 'guest').length >= 10) {\n      return new Response('Room is full', { status: 429 })\n    }\n    if (role === 'host' && [...this.sockets.values()].some(peer => peer.role === 'host')) {
+    if (role === 'guest' && [...this.sockets.values()].filter(peer => peer.role === 'guest').length >= 10) {
+      return new Response('Room is full', { status: 429 })
+    }
+    if (role === 'host' && [...this.sockets.values()].some(peer => peer.role === 'host')) {
       return new Response('Host already connected', { status: 409 })
     }
 
