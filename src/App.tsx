@@ -255,6 +255,7 @@ function App() {
         grainLevel,
         dateStamp,
         flashEnabled,
+        challengeTheme: activeCamera.challengeEnabled ? (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).concat((activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id))[challengeMainIndex % Math.max(1, (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).length + (activeCamera.challengeSharedThemes ?? []).length)] ?? undefined : undefined,
         image: blob,
       })
       setFrameCount((count) => count + 1)
@@ -340,6 +341,7 @@ function App() {
           grainLevel: photo.grainLevel ?? null,
           dateStamp: photo.dateStamp ?? false,
           flashEnabled: photo.flashEnabled ?? false,
+          challengeTheme: photo.challengeTheme ?? null,
           mimeType: photo.image.type || 'image/jpeg',
           size: photo.image.size,
         })),
@@ -379,7 +381,7 @@ function App() {
         format?: string
         formatVersion?: number
         camera?: CameraRecord
-        photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId; sourceCameraId?: string | null; sourceCameraName?: string | null }>
+        photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId; challengeTheme?: string | null; grainLevel?: number | null; dateStamp?: boolean; flashEnabled?: boolean; sourceCameraId?: string | null; sourceCameraName?: string | null }>
       }
       if (raw.format !== 'ROLLO_ALBUM' || raw.formatVersion !== 1 || !raw.camera || !Array.isArray(raw.photos)) {
         throw new Error('This is not a supported ROLLO album.')
@@ -402,7 +404,7 @@ function App() {
         if (!entry || entry.dir) throw new Error(`Missing image: ${item.file}`)
         const blob = await entry.async('blob')
         if (blob.size === 0 || blob.size > 20 * 1024 * 1024) throw new Error('An image is empty or exceeds 20 MB.')
-        importedPhotos.push({ id: item.id, cameraId: camera.id, capturedAt: item.capturedAt, filter: item.filter, image: new Blob([blob], { type: 'image/jpeg' }), sourceCameraId: item.sourceCameraId ?? undefined, sourceCameraName: item.sourceCameraName ?? undefined })
+        importedPhotos.push({ id: item.id, cameraId: camera.id, capturedAt: item.capturedAt, filter: item.filter, challengeTheme: item.challengeTheme ?? undefined, grainLevel: item.grainLevel ?? undefined, dateStamp: item.dateStamp ?? false, flashEnabled: item.flashEnabled ?? false, image: new Blob([blob], { type: 'image/jpeg' }), sourceCameraId: item.sourceCameraId ?? undefined, sourceCameraName: item.sourceCameraName ?? undefined })
       }
       const result = await db.transaction('rw', db.cameras, db.photos, async () => {
         const existingCamera = await db.cameras.get(camera.id)
@@ -449,7 +451,7 @@ function App() {
           format?: string
           formatVersion?: number
           camera?: CameraRecord
-          photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId }>
+          photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId; challengeTheme?: string | null; grainLevel?: number | null; dateStamp?: boolean; flashEnabled?: boolean }>
         }
         const source = manifest.camera
         if (manifest.format !== 'ROLLO_ALBUM' || manifest.formatVersion !== 1 || !source ||
@@ -472,6 +474,10 @@ function App() {
             cameraId: '',
             capturedAt: item.capturedAt,
             filter: item.filter,
+            challengeTheme: item.challengeTheme ?? undefined,
+            grainLevel: item.grainLevel ?? undefined,
+            dateStamp: item.dateStamp ?? false,
+            flashEnabled: item.flashEnabled ?? false,
             image: new Blob([blob], { type: 'image/jpeg' }),
             sourceCameraId: source.id,
             sourceCameraName: source.name,
@@ -511,8 +517,10 @@ function App() {
   if (activeCamera) {
     const personalThemes = (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).slice(0, 3)
     const sharedThemeLabels = (activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id)
-    const currentMainTheme = personalThemes.length ? personalThemes[challengeMainIndex % personalThemes.length] : ''
-    const secondaryThemes = personalThemes.filter((_, index) => index !== (challengeMainIndex % Math.max(personalThemes.length, 1)))
+    const challengeOptions = [...personalThemes, ...sharedThemeLabels]
+    const currentMainTheme = challengeOptions.length ? challengeOptions[challengeMainIndex % challengeOptions.length] : ''
+    const secondaryThemes = challengeOptions.filter((_, index) => index !== (challengeMainIndex % Math.max(challengeOptions.length, 1)))
+    const challengeProgress = challengeOptions.map((theme) => ({ theme, count: albumPhotos.filter((photo) => photo.challengeTheme === theme).length }))
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
     if (activeCamera.developedAt) {
@@ -551,6 +559,7 @@ function App() {
             </div>
             <div className="album-cover-filters">{Object.entries(filterSummary).map(([filter, count]) => <span key={filter}>{filter} <b>{count}</b></span>)}</div>
           </section>
+          {activeCamera.challengeEnabled && <section className="challenge-album" aria-label="撮影テーマの記録 / Photo challenge recap"><div className="challenge-album-heading"><span>PHOTO CHALLENGE · 撮影テーマ</span><small>THEMES IN THIS ROLL</small></div><div className="challenge-album-grid">{challengeProgress.map(({ theme, count }) => <div className="challenge-album-item" key={theme}><strong>{theme}</strong><span>{count} 枚 · {count ? 'CAPTURED' : 'NOT YET'}</span><div><i style={{ width: `${albumPhotos.length ? count / albumPhotos.length * 100 : 0}%` }} /></div></div>)}</div><p>テーマは撮影のヒントです。すべて達成する必要はありません。 · CHALLENGES ARE PROMPTS, NOT REQUIREMENTS.</p></section>}
           <div className="album-toolbar">
             <label><span>SORT · 並び順</span><select aria-label="写真の並び順 / Photo order" value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">古い順 · Oldest</option><option value="newest">新しい順 · Newest</option></select></label>
             <div className="album-toolbar-actions"><div className="album-layout-switch" role="group" aria-label="アルバム表示 / Album view"><button type="button" className={albumLayout === 'grid' ? 'active' : ''} aria-pressed={albumLayout === 'grid'} onClick={() => setAlbumLayout('grid')}><Images size={12} /> GRID · 一覧</button><button type="button" className={albumLayout === 'film' ? 'active' : ''} aria-pressed={albumLayout === 'film'} onClick={() => setAlbumLayout('film')}><Film size={12} /> FILM · フィルム</button></div><button className="album-export-button" onClick={exportAlbum} disabled={exporting}><Download size={13} /> {exporting ? '準備中 · PREPARING…' : 'ZIPを書き出す · EXPORT'}</button></div>
@@ -562,7 +571,7 @@ function App() {
           {selectedPhoto && <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Photo detail" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPhotoIndex(null) }}>
             <div className="photo-viewer-top"><button onClick={() => setSelectedPhotoIndex(null)} aria-label="Close photo"><X size={20} /></button><span>FRAME {String(selectedPhotoIndex! + 1).padStart(2, '0')} / {String(orderedPhotos.length).padStart(2, '0')}</span><button onClick={() => downloadPhoto(selectedPhoto, selectedPhotoIndex!)} aria-label="Download photo"><Download size={18} /></button></div>
             <div className="photo-viewer-main"><button className="viewer-arrow" disabled={selectedPhotoIndex === 0} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.max(0, value - 1))} aria-label="Previous photo"><ChevronLeft size={24} /></button><img src={selectedPhoto.previewUrl} alt="Selected film frame" /><button className="viewer-arrow" disabled={selectedPhotoIndex === orderedPhotos.length - 1} onClick={() => setSelectedPhotoIndex((value) => value === null ? 0 : Math.min(orderedPhotos.length - 1, value + 1))} aria-label="Next photo"><ChevronRight size={24} /></button></div>
-            <div className="photo-viewer-meta"><span>撮影日時 · {new Date(selectedPhoto.capturedAt).toLocaleString('ja-JP')}</span><span>{selectedPhoto.filter} FILM LOOK · フィルター</span><span>GRAIN · 粒子 {selectedPhoto.grainLevel ?? 0}%</span><span>DATE STAMP · 日付印字 {selectedPhoto.dateStamp ? 'ON' : 'OFF'}</span><span>FLASH · フラッシュ {selectedPhoto.flashEnabled ? 'ON' : 'OFF'}</span></div>
+            <div className="photo-viewer-meta"><span>撮影日時 · {new Date(selectedPhoto.capturedAt).toLocaleString('ja-JP')}</span><span>{selectedPhoto.filter} FILM LOOK · フィルター</span>{selectedPhoto.challengeTheme && <span>THEME · テーマ {selectedPhoto.challengeTheme}</span>}<span>GRAIN · 粒子 {selectedPhoto.grainLevel ?? 0}%</span><span>DATE STAMP · 日付印字 {selectedPhoto.dateStamp ? 'ON' : 'OFF'}</span><span>FLASH · フラッシュ {selectedPhoto.flashEnabled ? 'ON' : 'OFF'}</span></div>
           </div>}
         </main>
       )
