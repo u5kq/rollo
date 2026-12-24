@@ -213,6 +213,9 @@ function App() {
           createdAt: activeCamera.createdAt,
           developStartedAt: activeCamera.developStartedAt ?? null,
           developedAt: activeCamera.developedAt,
+          challengeEnabled: activeCamera.challengeEnabled,
+          challengeSharedThemes: activeCamera.challengeSharedThemes ?? [],
+          challengePersonalThemes: activeCamera.challengePersonalThemes ?? [],
         },
         photos: photos.map((photo, index) => ({
           id: photo.id,
