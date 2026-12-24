@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, Plus, Sparkles, Users, X, Images } from 'lucide-react'
+import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, LockKeyhole, Plus, Sparkles, Users, X, Images } from 'lucide-react'
 import JSZip from 'jszip'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
@@ -492,8 +492,19 @@ function App() {
           )}
           {stream && <div className="viewfinder-overlay"><span>● REC READY · 撮影可能</span><span>35 MM</span><span className="focus-corners">＋</span></div>}
           {captureFlash && <div className="capture-flash" />}
-          <div className="frame-counter-strip">{Array.from({length: Math.min(activeCamera.frameLimit, 24)}, (_, i) => <span key={i} className={i < frameCount ? 'frame-dot used' : 'frame-dot'} />)}</div>
+          <div className="frame-counter-strip" aria-label={`撮影済み ${frameCount} / ${activeCamera.frameLimit} frames`}>{Array.from({length: activeCamera.frameLimit}, (_, i) => <span key={i} className={i < frameCount ? 'frame-dot used' : 'frame-dot'} />)}</div>
         </div>
+        <section className="film-status-panel" aria-label="フィルムの状態 / Film status">
+          <div className="film-status-heading"><span>YOUR FILM · フィルムの状態</span><span>{isFull ? 'ROLL COMPLETE · 撮影終了' : 'IN PROGRESS · 撮影中'}</span></div>
+          <div className="film-status-numbers">
+            <div><strong>{String(frameCount).padStart(2, '0')}</strong><span>SHOT · 撮影済み</span></div>
+            <div className="film-status-divider" />
+            <div><strong>{String(activeCamera.frameLimit - frameCount).padStart(2, '0')}</strong><span>LEFT · 残り枚数</span></div>
+            <div className="film-status-total"><strong>{String(activeCamera.frameLimit).padStart(2, '0')}</strong><span>TOTAL · 全枚数</span></div>
+          </div>
+          <div className="film-status-track"><span style={{ width: `${Math.min(100, frameCount / activeCamera.frameLimit * 100)}%` }} /></div>
+          <p className="film-status-lock"><LockKeyhole size={13} /> 撮影済みの写真は現像完了まで見られません · PHOTOS LOCKED UNTIL DEVELOPED</p>
+        </section>
         <div className="shoot-controls">
           {activeCamera.challengeEnabled && (personalThemes.length > 0 || sharedThemeLabels.length > 0) && <section className="shoot-challenge" aria-label="撮影テーマ / Photo challenge">
             <div className="shoot-challenge-heading"><span>PHOTO CHALLENGE</span><span>撮影テーマ</span></div>
