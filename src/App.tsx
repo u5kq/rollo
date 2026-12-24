@@ -273,7 +273,7 @@ function App() {
           !['QUICK', 'SHORT', 'STANDARD', 'SLOW', 'CLASSIC'].includes(camera.developPreset)) {
         throw new Error('The camera information is invalid or incomplete.')
       }
-      if (raw.photos.length > camera.frameLimit || raw.photos.length > 48) throw new Error('The archive contains too many photos.')
+      if (raw.photos.length > camera.frameLimit || raw.photos.length > 500) throw new Error('The archive contains too many photos.')
       const importedPhotos: PhotoRecord[] = []
       for (const item of raw.photos) {
         if (!item.id || !item.capturedAt || !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(item.filter) ||
@@ -321,7 +321,6 @@ function App() {
       if (selected.length > 10) throw new Error('一度に統合できるZIPは10個までです。')
       if (selected.some((file) => file.size > 200 * 1024 * 1024)) throw new Error('200MBを超えるZIPが含まれています。')
       const combined: PhotoRecord[] = []
-      const sourceNames = new Set<string>()
       const seen = new Set<string>()
       let firstCamera: CameraRecord | null = null
       for (const file of selected) {
@@ -340,7 +339,6 @@ function App() {
           throw new Error(`${file.name}: 対応していないROLLOアルバムです。`)
         }
         if (!firstCamera) firstCamera = source
-        sourceNames.add(source.name)
         if (combined.length + manifest.photos.length > 500) throw new Error('統合できる写真は合計500枚までです。')
         for (const item of manifest.photos) {
           if (!item.id || !item.capturedAt || !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(item.filter) ||
