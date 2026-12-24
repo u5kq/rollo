@@ -58,3 +58,16 @@ The user has explicitly chosen no cloud, so option 1 is the long-term product di
 - The LIVE WALL browser component is intentionally prevented from calling an external signaling endpoint.
 - Direct Wi-Fi-only signaling and the one-scan QR flow are **not implemented yet**. Do not imply that the current published build can exchange photos between devices.
 - Next engineering step: choose native iOS/Android wrapper vs local companion, then implement and test LAN discovery + direct WebRTC transport on real devices.
+
+
+## Browser prototype implementation note (2026-12-24)
+
+A first local-only WebRTC QR handshake helper now exists at `src/localQrWebRtc.ts`.
+
+- Host creates an individual offer QR for each guest.
+- Guest scans the offer and creates an answer QR.
+- Host scans that answer to complete the direct peer connection.
+- `RTCPeerConnection` is configured with an empty ICE server list: no STUN, TURN, hosted signaling, or cloud fallback.
+- This is a reciprocal two-QR handshake, not the desired one-scan UX.
+- The helper is not yet wired into the LIVE WALL screens and has not been validated on physical devices. QR scanner integration, screen flow, multi-peer transfer integration, and real-device testing remain.
+- If the local Wi-Fi blocks peer-to-peer traffic, pairing will fail rather than use the internet.
