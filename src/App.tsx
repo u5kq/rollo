@@ -268,6 +268,7 @@ function App() {
         challengeTheme: activeCamera.challengeEnabled ? (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).concat((activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id))[challengeMainIndex % Math.max(1, (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).length + (activeCamera.challengeSharedThemes ?? []).length)] ?? undefined : undefined,
         image: blob,
       })
+      if (activeCamera.liveWallEnabled && liveWallChannelRef.current?.readyState === 'open') void sendLiveWallPhoto(blob).catch(() => setLiveWallStatus('送信失敗。写真は端末に保存済みです。 · SEND FAILED; LOCAL COPY SAVED.'))
       setFrameCount((count) => count + 1)
       setSelectedFilter(activeCamera.defaultFilter)
       setCameraError('')
@@ -279,6 +280,55 @@ function App() {
       setCapturing(false)
     }
   }
+
+  function waitForLiveWallIce(peer: RTCPeerConnection) {
+    if (peer.iceGatheringState === 'complete') return Promise.resolve()
+    return new Promise<void>((resolve) => {
+      const done = () => { if (peer.iceGatheringState === 'complete') { peer.removeEventListener('icegatheringstatechange', done); resolve() } }
+      peer.addEventListener('icegatheringstatechange', done)
+      window.setTimeout(() => { peer.removeEventListener('icegatheringstatechange', done); resolve() }, 20000)
+    })
+  }
+  function attachLiveWallChannel(channel: RTCDataChannel) {
+    liveWallChannelRef.current = channel; channel.binaryType = 'arraybuffer'
+    channel.onopen = () => setLiveWallStatus('接続しました。 · CONNECTED.')
+    channel.onclose = () => setLiveWallStatus('接続が終了しました。 · CLOSED.')
+    channel.onerror = () => setLiveWallStatus('通信エラー。 · CONNECTION ERROR.')
+    channel.onmessage = (event) => {
+      if (typeof event.data === 'string') {
+        try { const m = JSON.parse(event.data) as { type?: string; id?: string; name?: string };
+          if (m.type === 'photo-start' && m.id) liveWallIncomingRef.current = { id: m.id, name: m.name || 'ROLLO PHOTO', chunks: [] };
+          if (m.type === 'photo-end' && m.id === liveWallIncomingRef.current?.id) { const p = liveWallIncomingRef.current; const url = URL.createObjectURL(new Blob(p.chunks, { type: 'image/jpeg' })); setLiveWallImages((old) => [{ id: p.id, url, name: p.name }, ...old].slice(0, 60)); liveWallIncomingRef.current = null; setLiveWallStatus('写真を受信しました。 · PHOTO RECEIVED.') }
+        } catch { /* Ignore invalid control packets. */ }
+      } else if (event.data instanceof ArrayBuffer && liveWallIncomingRef.current) liveWallIncomingRef.current.chunks.push(event.data)
+    }
+  }
+  async function startLiveWallDisplay() {
+    try { liveWallPeerRef.current?.close(); const pc = new RTCPeerConnection({ iceServers: [] }); liveWallPeerRef.current = pc;
+      attachLiveWallChannel(pc.createDataChannel('rollo-live-wall')); setLiveWallStatus('接続コードを作成中… · PREPARING…');
+      await pc.setLocalDescription(await pc.createOffer()); await waitForLiveWallIce(pc); setLiveWallOffer(JSON.stringify(pc.localDescription)); setLiveWallAnswer('');
+      setLiveWallStatus('撮影端末へコードを共有してください。 · SHARE THE OFFER WITH THE CAMERA DEVICE.')
+    } catch { setLiveWallStatus('接続を準備できませんでした。 · SETUP FAILED.') }
+  }
+  async function createLiveWallCameraAnswer() {
+    try { const offer = JSON.parse(liveWallOffer) as RTCSessionDescriptionInit; if (offer.type !== 'offer' || !offer.sdp) throw new Error('offer');
+      liveWallPeerRef.current?.close(); const pc = new RTCPeerConnection({ iceServers: [] }); liveWallPeerRef.current = pc; pc.ondatachannel = (e) => attachLiveWallChannel(e.channel);
+      await pc.setRemoteDescription(offer); await pc.setLocalDescription(await pc.createAnswer()); await waitForLiveWallIce(pc); setLiveWallAnswer(JSON.stringify(pc.localDescription));
+      setLiveWallStatus('返答コードを表示端末へ戻してください。 · RETURN THE ANSWER TO THE DISPLAY.')
+    } catch { setLiveWallStatus('接続コードが正しくありません。 · INVALID OFFER.') }
+  }
+  async function applyLiveWallAnswer() {
+    try { const answer = JSON.parse(liveWallAnswer) as RTCSessionDescriptionInit; if (answer.type !== 'answer' || !answer.sdp || !liveWallPeerRef.current) throw new Error('answer'); await liveWallPeerRef.current.setRemoteDescription(answer); setLiveWallStatus('接続処理中… · CONNECTING…') }
+    catch { setLiveWallStatus('返答コードが正しくありません。 · INVALID ANSWER.') }
+  }
+  async function sendLiveWallPhoto(blob: Blob) {
+    const ch = liveWallChannelRef.current; if (!ch || ch.readyState !== 'open') return; const id = crypto.randomUUID();
+    ch.send(JSON.stringify({ type: 'photo-start', id, name: 'ROLLO · ' + new Date().toLocaleString('ja-JP') })); const data = await blob.arrayBuffer();
+    for (let i = 0; i < data.byteLength; i += 16384) { while (ch.bufferedAmount > 1048576) await new Promise((resolve) => window.setTimeout(resolve, 30)); ch.send(data.slice(i, Math.min(i + 16384, data.byteLength))) }
+    ch.send(JSON.stringify({ type: 'photo-end', id }))
+  }
+  function closeLiveWallConnection() { liveWallChannelRef.current?.close(); liveWallPeerRef.current?.close(); liveWallChannelRef.current = null; liveWallPeerRef.current = null; liveWallIncomingRef.current = null; setLiveWallStatus('切断しました。 · DISCONNECTED.') }
+  async function copyLiveWallCode(value: string) { try { await navigator.clipboard.writeText(value); setLiveWallStatus('コピーしました。 · COPIED.') } catch { setLiveWallStatus('コードを選択してコピーしてください。 · SELECT AND COPY.') } }
 
   async function createCamera(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
