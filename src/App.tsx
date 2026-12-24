@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Aperture, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Aperture, ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X, Zap, ZapOff } from 'lucide-react'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -15,6 +15,12 @@ const filters: { id: FilterId; label: string; note: string }[] = [
   { id: 'CLASSIC', label: 'Classic', note: 'True to film' },
   { id: 'FLASH', label: 'Flash', note: 'Bold snapshots' },
 ]
+const filterCss: Record<FilterId, string> = {
+  GOLD: 'sepia(.24) saturate(1.18) contrast(1.04)',
+  SOFT: 'saturate(.78) contrast(.92) brightness(1.04)',
+  CLASSIC: 'saturate(.92) contrast(1.04)',
+  FLASH: 'saturate(1.18) contrast(1.2)',
+}
 
 function App() {
   const [cameras, setCameras] = useState<CameraRecord[]>([])
@@ -26,11 +32,87 @@ function App() {
   const [challenge, setChallenge] = useState(false)
   const [liveWall, setLiveWall] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [activeCamera, setActiveCamera] = useState<CameraRecord | null>(null)
+  const [frameCount, setFrameCount] = useState(0)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [cameraError, setCameraError] = useState('')
+  const [captureFlash, setCaptureFlash] = useState(false)
+  const [selectedFilter, setSelectedFilter] = useState<FilterId>('CLASSIC')
+  const [capturing, setCapturing] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
     setCameras(await db.cameras.orderBy('createdAt').reverse().toArray())
   }
   useEffect(() => { void refreshCameras() }, [])
+
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream
+      void videoRef.current.play().catch(() => setCameraError('カメラ映像を開始できません。もう一度お試しください。'))
+    }
+  }, [stream])
+
+  useEffect(() => {
+    if (!activeCamera) return
+    setSelectedFilter(activeCamera.defaultFilter)
+    setCameraError('')
+    void db.photos.where('cameraId').equals(activeCamera.id).count().then(setFrameCount)
+    return () => {
+      stream?.getTracks().forEach((track) => track.stop())
+      setStream(null)
+    }
+  }, [activeCamera?.id])
+
+  async function startCamera() {
+    setCameraError('')
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      })
+      setStream(media)
+    } catch {
+      setCameraError('カメラを起動できません。ブラウザのカメラ許可とHTTPS接続を確認してください。')
+    }
+  }
+
+  async function capturePhoto() {
+    const video = videoRef.current
+    if (!video || !activeCamera || !stream || capturing || frameCount >= activeCamera.frameLimit) return
+    if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      setCameraError('カメラ映像を準備しています。少し待ってから撮影してください。')
+      return
+    }
+    setCapturing(true)
+    setCaptureFlash(true)
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = video.videoWidth
+      canvas.height = video.videoHeight
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas unavailable')
+      context.filter = filterCss[selectedFilter]
+      context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Image encode failed')), 'image/jpeg', 0.9)
+      })
+      await db.photos.add({
+        id: crypto.randomUUID(),
+        cameraId: activeCamera.id,
+        capturedAt: new Date().toISOString(),
+        filter: selectedFilter,
+        image: blob,
+      })
+      setFrameCount((count) => count + 1)
+      setCameraError('')
+    } catch {
+      setCameraError('写真を保存できませんでした。端末の空き容量を確認してください。')
+    } finally {
+      window.setTimeout(() => setCaptureFlash(false), 140)
+      setCapturing(false)
+    }
+  }
 
   async function createCamera(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -54,6 +136,37 @@ function App() {
       setChallenge(false)
       setLiveWall(false)
     }, 900)
+  }
+
+  if (activeCamera) {
+    const isFull = frameCount >= activeCamera.frameLimit
+    return (
+      <main className="shoot-screen">
+        <header className="shoot-topbar">
+          <button className="shoot-back" onClick={() => { stream?.getTracks().forEach((track) => track.stop()); setStream(null); setActiveCamera(null) }} aria-label="Back"><ArrowLeft size={19} /></button>
+          <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
+          <span className="shoot-counter">{String(frameCount).padStart(2, '0')}<i> / {activeCamera.frameLimit}</i></span>
+        </header>
+        <div className="viewfinder-wrap">
+          {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
+            <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE</p><button className="primary-button" onClick={startCamera}>Start camera <ArrowRight size={15} /></button></div>
+          )}
+          {stream && <div className="viewfinder-overlay"><span>● REC READY</span><span>35 MM</span><span className="focus-corners">＋</span></div>}
+          {captureFlash && <div className="capture-flash" />}
+          <div className="frame-counter-strip">{Array.from({length: Math.min(activeCamera.frameLimit, 24)}, (_, i) => <span key={i} className={i < frameCount ? 'frame-dot used' : 'frame-dot'} />)}</div>
+        </div>
+        <div className="shoot-controls">
+          <div className="shoot-filter-row"><span className="field-label">FILM LOOK</span><div className="shoot-filters">{filters.map((item) => <button key={item.id} className={selectedFilter === item.id ? 'shoot-filter selected' : 'shoot-filter'} onClick={() => setSelectedFilter(item.id)}>{item.label}</button>)}</div></div>
+          {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
+          <div className="shutter-area">
+            <span className="remaining-label">{isFull ? 'ROLL COMPLETE' : `${activeCamera.frameLimit - frameCount} FRAMES LEFT`}</span>
+            <button className={isFull ? 'shutter-button disabled' : 'shutter-button'} onClick={capturePhoto} disabled={!stream || isFull || capturing} aria-label="Take photo"><span /></button>
+            <span className="shutter-hint">{isFull ? 'Ready for development' : 'TAP TO CAPTURE'}</span>
+          </div>
+          <p className="no-preview-note"><Film size={13} /> 撮影後、現像が完了するまで写真は確認できません。</p>
+        </div>
+      </main>
+    )
   }
 
   return (
@@ -86,7 +199,7 @@ function App() {
           <div className="empty-state"><div className="empty-icon"><Film size={24} strokeWidth={1.4} /></div><h3>Your first roll is waiting.</h3><p>Create a camera, invite your people,<br />and let the moments happen.</p><button className="text-button" onClick={() => setShowCreate(true)}>Make your first camera <ArrowRight size={15} /></button></div>
         ) : (
           <div className="camera-list">{cameras.map((camera, index) => (
-            <article className="camera-card" key={camera.id}><div className="card-index">{String(index + 1).padStart(2, '0')}</div><div className="card-film"><Aperture size={25} strokeWidth={1.2} /></div><div className="card-info"><h3>{camera.name}</h3><p>{camera.frameLimit} frames <span>·</span> {camera.defaultFilter} <span>·</span> {presets.find((item) => item.id === camera.developPreset)?.duration}</p></div><span className="local-tag"><span /> ON THIS DEVICE</span><ChevronRight size={18} className="card-arrow" /></article>
+            <button className="camera-card" key={camera.id} onClick={() => setActiveCamera(camera)}><div className="card-index">{String(index + 1).padStart(2, '0')}</div><div className="card-film"><Aperture size={25} strokeWidth={1.2} /></div><div className="card-info"><h3>{camera.name}</h3><p>{camera.frameLimit} frames <span>·</span> {camera.defaultFilter} <span>·</span> {presets.find((item) => item.id === camera.developPreset)?.duration}</p></div><span className="local-tag"><span /> ON THIS DEVICE</span><ChevronRight size={18} className="card-arrow" /></button>
           ))}</div>
         )}
       </section>
