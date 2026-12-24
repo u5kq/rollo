@@ -227,9 +227,7 @@ export default function LiveRoom({ onClose }: Props) {
     photos.forEach(photo => URL.revokeObjectURL(photo.url))
   },[])
 
-  if (showLocalPairing) return <LocalQrPairing onClose={() => setShowLocalPairing(false)} />
-
-  return <main className="live-wall-screen screen-enter">
+  return <><main className="live-wall-screen screen-enter" aria-hidden={showLocalPairing}>
     <header className="shoot-topbar"><button className="shoot-back" onClick={leave} aria-label="戻る"><ArrowLeft size={19}/></button><div><span className="shoot-camera-name">LIVE WALL</span><span className="shoot-subtitle">ROLLO · LOCAL PHOTO ROOM</span></div><span className="shoot-counter"><Users size={13}/> {role === 'host' ? guestCount : (joined ? 'JOINED' : 'GUEST')}</span></header>
     <section className="live-wall-content">
       <div className="live-wall-intro"><span className="eyebrow">ONE ROOM · MANY CAMERAS</span><h1>Moments,<br/><em>together.</em></h1><p>同じWi-Fiでつながって、みんなの写真をひとつの画面へ。</p></div>
@@ -250,5 +248,5 @@ export default function LiveRoom({ onClose }: Props) {
       <div className="live-room-notice"><strong>WI-FI ONLY · 同じWi-Fi内だけ</strong><p>写真はWebRTCの端末間データ通信で送信します。クラウドサーバー・外部中継・インターネット経由の写真転送は使用しません。Wi-Fiの端末間通信が制限されている場合は接続できないことがあります。</p></div>
       <button className="text-button live-room-advanced" onClick={leave}><X size={14}/> ルームを終了・退出する</button>
     </section>
-  </main>
+  </main><LocalQrPairing visible={showLocalPairing} onClose={() => setShowLocalPairing(false)} /></>
 }
