@@ -17,3 +17,12 @@
 
 /* ALBUM EXPORT */
 .album-toolbar-actions{display:flex;align-items:center;gap:10px}.album-export-button{display:flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid rgba(244,235,221,.32);background:#D98A45;color:#29231F;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.1em;white-space:nowrap}.album-export-button:disabled{opacity:.55;cursor:wait}.album-export-message{margin:-12px 9% 20px;text-align:right;color:#D9B58E;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.04em}@media(max-width:650px){.album-toolbar-actions{gap:6px}.album-export-button{padding:8px 7px;font-size:7px}.album-toolbar{gap:8px}.album-export-message{margin-left:7%;margin-right:7%}}
+
+
+/* PHOTO CHALLENGE SETTINGS */
+.challenge-setup{margin:14px 0 22px;padding:18px 16px;background:rgba(121,84,61,.08);border:1px solid rgba(121,84,61,.18)}
+.challenge-help{margin:6px 0 12px;color:#8E7968;font-size:11px;line-height:1.7}
+.challenge-theme-options{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 20px}
+.challenge-chip{border:1px solid rgba(121,84,61,.3);border-radius:20px;background:transparent;color:#79543D;padding:8px 11px;font-size:11px;cursor:pointer}
+.challenge-chip.selected{background:#79543D;color:#F4EBDD;border-color:#79543D}
+.challenge-personal-input{margin-top:8px}
