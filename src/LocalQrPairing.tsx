@@ -50,8 +50,9 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
     const url = new URL(window.location.href)
     url.searchParams.set('live-wall', '1')
     url.searchParams.delete('join')
-    const tab = window.open(url.toString(), '_blank', 'noopener,noreferrer')
+    const tab = window.open(url.toString(), '_blank')
     if (!tab) setError('新しいタブが開けませんでした。ポップアップを許可してください。')
+    else tab.opener = null
   }
 
   function attachPhotoChannel(channel: RTCDataChannel, side: 'host'|'guest') {
