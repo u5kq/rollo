@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Aperture, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, Download, Film, Home, LockKeyhole, Plus, Sparkles, Users, X, Images, Settings, Camera, Wifi, Heart, Grid2X2 } from 'lucide-react'
 import JSZip from 'jszip'
+import LiveRoom from './LiveRoom'
 import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
@@ -639,48 +640,7 @@ function App() {
     }
   }
 
-  if (showLiveWall) return (
-    <main className="live-wall-screen screen-enter">
-      <header className="shoot-topbar"><button className="shoot-back" onClick={() => setShowLiveWall(false)} aria-label="Back"><ArrowLeft size={19}/></button><div><span className="shoot-camera-name">LIVE WALL</span><span className="shoot-subtitle">ROLLO · NETWORK EXPERIMENT</span></div><span className="shoot-counter">BETA</span></header>
-      <section className="live-wall-content">
-        <div className="live-wall-intro"><span className="eyebrow">SAME WI-FI EXPERIMENT · 同じWi-Fiで接続実験</span><h1>Moments,<br/><em>together.</em></h1><p>写真を撮ったら、すぐに大きな画面へ。<br/><span>Send each frame directly to a shared display.</span></p></div>
-        {!liveWallAdvanced ? <section className="live-room-intro">
-          <div className="live-room-banner"><div className="live-room-banner-icon"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><div><span className="field-label">ONE ROOM · MANY CAMERAS</span><h2>みんなで、ひとつのフィルムに。</h2><p>ひとつのQRコードから、いろいろな端末で参加できるLIVE WALLを準備中です。</p></div></div>
-          <div className="live-room-steps">
-            <article><span>01</span><strong>ルームを作成</strong><small>CREATE A ROOM</small><p>表示端末でルームを準備。参加用QRを表示します。</p></article>
-            <article><span>02</span><strong>QRで参加</strong><small>JOIN BY QR</small><p>iPhone・Android・タブレットからブラウザで参加。</p></article>
-            <article><span>03</span><strong>撮って、集まる</strong><small>SHOOT TOGETHER</small><p>それぞれの写真が共有ディスプレイに届きます。</p></article>
-          </div>
-          <div className="live-room-device-list"><span>iPhone / iPad</span><span>Android</span><span>Mac / Windows</span><span>TV / Projector*</span></div>
-          <section className="join-preview-card" aria-label="QR参加画面のデザインプレビュー">
-            <div className="join-preview-copy"><span className="field-label">GUEST INVITATION · 参加画面</span><h3>ルームに参加する</h3><p>表示端末のQRコードを読み取って参加。接続後はカメラを開くだけ。</p><span className="join-preview-state">画面デザイン試作 · NOT CONNECTED</span></div>
-            <div className="join-preview-art"><img src="/rollo/illustrations/join-qr-card.svg" alt="QR参加画面のイメージ。実際の読み取りには使えません。" /><small>QR PREVIEW<br/>NOT SCANNABLE</small></div>
-          </section>
-          <div className="live-room-notice"><strong>ROOM CONNECTION · 開発中</strong><p>複数端末の接続にはルーム管理・写真転送サーバーが必要です。現在は設計と画面づくりの段階です。QR参加・複数人撮影はまだ利用できません。</p><small>*テレビはブラウザ対応機種、またはPC・スマホからのHDMI / キャスト接続を想定。</small></div>
-          <button className="text-button live-room-advanced" onClick={() => setLiveWallAdvanced(true)}>開発者向け：1対1接続テスト · OPEN CONNECTION LAB <ArrowRight size={15}/></button>
-        </section> : <>
-          <div className="live-lab-heading"><span className="field-label">ADVANCED CONNECTION LAB</span><button className="text-button" onClick={() => setLiveWallAdvanced(false)}>通常画面へ戻る · BACK TO ROOM <ArrowLeft size={14}/></button></div>
-          <div className="live-wall-mode"><button className={liveWallMode === 'display' ? 'selected' : ''} onClick={() => setLiveWallMode('display')}>表示端末 · DISPLAY</button><button className={liveWallMode === 'camera' ? 'selected' : ''} onClick={() => setLiveWallMode('camera')}>撮影端末 · CAMERA</button></div>
-          {liveWallMode === 'display' ? <section className="live-wall-card"><span className="field-label">01 · CREATE DISPLAY CONNECTION</span><p>この端末をテレビやプロジェクターにつないだ表示端末にします。</p><button className="primary-button" onClick={() => void startLiveWallDisplay()}>接続コードを作成 · CREATE OFFER</button>
-            {liveWallOffer && <><label className="field-label" htmlFor="live-offer">表示端末のコード · DISPLAY OFFER</label><textarea id="live-offer" className="live-wall-code" value={liveWallOffer} readOnly/><button className="text-button" onClick={() => void copyLiveWallCode(liveWallOffer)}>コードをコピー · COPY OFFER</button></>}
-            <label className="field-label" htmlFor="live-answer-display">撮影端末から返されたコード · CAMERA ANSWER</label><textarea id="live-answer-display" className="live-wall-code" value={liveWallAnswer} onChange={(event) => setLiveWallAnswer(event.target.value)} placeholder="撮影端末の返答コードを貼り付け"/>
-            <button className="primary-button" onClick={() => void applyLiveWallAnswer()} disabled={!liveWallAnswer.trim()}>接続する · CONNECT</button>
-          </section> : <section className="live-wall-card"><span className="field-label">01 · JOIN A DISPLAY</span><p>表示端末で作成したコードを貼り付けてください。</p><label className="field-label" htmlFor="live-offer-camera">表示端末のコード · DISPLAY OFFER</label><textarea id="live-offer-camera" className="live-wall-code" value={liveWallOffer} onChange={(event) => setLiveWallOffer(event.target.value)} placeholder="表示端末のコードを貼り付け"/>
-            <button className="primary-button" onClick={() => void createLiveWallCameraAnswer()} disabled={!liveWallOffer.trim()}>返答コードを作成 · CREATE ANSWER</button>
-            {liveWallAnswer && <><label className="field-label" htmlFor="live-answer-camera">撮影端末のコード · CAMERA ANSWER</label><textarea id="live-answer-camera" className="live-wall-code" value={liveWallAnswer} readOnly/><button className="text-button" onClick={() => void copyLiveWallCode(liveWallAnswer)}>返答をコピー · COPY ANSWER</button></>}
-          </section>}
-          <p className="live-wall-status" role="status">{liveWallStatus}</p>
-        {liveWallStatus === '接続しました。 · CONNECTED.' && <section className="connection-success-card" aria-live="polite"><img src="/rollo/illustrations/connection-success.svg" alt="" /><div><span className="field-label">CONNECTION COMPLETE</span><h2>接続できました！</h2><p>この端末の写真を共有できます。撮影を始めましょう。</p></div><span className="connection-success-check">✓</span></section>}
-        </>}
-        <p className="live-wall-status" role="status">{liveWallStatus}</p>
-        <div className="live-wall-actions"><button className="text-button" onClick={closeLiveWallConnection}>接続を終了 · DISCONNECT</button><button className="primary-button" onClick={() => setShowLiveWall(false)}>戻る · BACK</button></div>
-        <section className="live-wall-display"><div className="section-heading"><div><p className="eyebrow">LIVE FRAMES · 届いた写真</p><h2>{liveWallImages.length} <span>PHOTOS</span></h2></div><button className="text-button" onClick={() => { liveWallImages.forEach((photo) => URL.revokeObjectURL(photo.url)); setLiveWallImages([]) }}>画面を消去 · CLEAR</button></div>
-          <div className="live-wall-grid">{liveWallImages.map((photo) => <figure key={photo.id}><img src={photo.url} alt="受信した写真 / Received photo"/><figcaption>{photo.name}</figcaption></figure>)}</div>
-        </section>
-        <p className="live-wall-warning">実験版：同じWi-Fiでの1対1接続を想定しています。接続コードは手動でコピー・貼り付けます。 · EXPERIMENTAL: ONE CAMERA TO ONE DISPLAY, MANUAL CODE EXCHANGE.</p>
-      </section>
-    </main>
-  )
+  if (showLiveWall) return <LiveRoom onClose={() => setShowLiveWall(false)} />
   if (activeCamera) {
     const personalThemes = (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).slice(0, 3)
     const sharedThemeLabels = (activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id)
