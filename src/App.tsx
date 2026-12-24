@@ -47,6 +47,9 @@ function App() {
   const [albumLayout, setAlbumLayout] = useState<'grid' | 'film'>('grid')
   const [exporting, setExporting] = useState(false)
   const [exportMessage, setExportMessage] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [importMessage, setImportMessage] = useState('')
+  const importInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
@@ -241,6 +244,70 @@ function App() {
     }
   }
 
+
+  async function importAlbum(file: File) {
+    if (importing) return
+    setImporting(true)
+    setImportMessage('')
+    try {
+      if (file.size > 200 * 1024 * 1024) throw new Error('This ZIP is larger than 200 MB.')
+      const zip = await JSZip.loadAsync(file)
+      const manifestFile = zip.file('manifest.json')
+      if (!manifestFile) throw new Error('manifest.json was not found.')
+      const raw = JSON.parse(await manifestFile.async('string')) as {
+        format?: string
+        formatVersion?: number
+        camera?: CameraRecord
+        photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId }>
+      }
+      if (raw.format !== 'ROLLO_ALBUM' || raw.formatVersion !== 1 || !raw.camera || !Array.isArray(raw.photos)) {
+        throw new Error('This is not a supported ROLLO album.')
+      }
+      const camera = raw.camera
+      if (!camera.id || !camera.name || !camera.createdAt || !camera.developedAt ||
+          !Number.isInteger(camera.frameLimit) || camera.frameLimit < 1 || camera.frameLimit > 48 ||
+          !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(camera.defaultFilter) ||
+          !['QUICK', 'SHORT', 'STANDARD', 'SLOW', 'CLASSIC'].includes(camera.developPreset)) {
+        throw new Error('The camera information is invalid or incomplete.')
+      }
+      if (raw.photos.length > camera.frameLimit || raw.photos.length > 48) throw new Error('The archive contains too many photos.')
+      const importedPhotos: PhotoRecord[] = []
+      for (const item of raw.photos) {
+        if (!item.id || !item.capturedAt || !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(item.filter) ||
+            !/^photos\/frame-\d{3}\.jpg$/.test(item.file)) {
+          throw new Error('A photo entry in the manifest is invalid.')
+        }
+        const entry = zip.file(item.file)
+        if (!entry || entry.dir) throw new Error(`Missing image: ${item.file}`)
+        const blob = await entry.async('blob')
+        if (blob.size === 0 || blob.size > 20 * 1024 * 1024) throw new Error('An image is empty or exceeds 20 MB.')
+        importedPhotos.push({ id: item.id, cameraId: camera.id, capturedAt: item.capturedAt, filter: item.filter, image: new Blob([blob], { type: 'image/jpeg' }) })
+      }
+      const result = await db.transaction('rw', db.cameras, db.photos, async () => {
+        const existingCamera = await db.cameras.get(camera.id)
+        if (existingCamera && existingCamera.name !== camera.name) {
+          throw new Error('A different camera with the same ID already exists on this device.')
+        }
+        if (!existingCamera) await db.cameras.add(camera)
+        let added = 0
+        for (const photo of importedPhotos) {
+          if (!(await db.photos.get(photo.id))) {
+            await db.photos.add(photo)
+            added += 1
+          }
+        }
+        return { added, duplicate: importedPhotos.length - added }
+      })
+      await refreshCameras()
+      setImportMessage(`Imported ${result.added} photos. ${result.duplicate} duplicates skipped.`)
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : 'Import failed. Please check the ZIP file and try again.')
+    } finally {
+      setImporting(false)
+      if (importInputRef.current) importInputRef.current.value = ''
+    }
+  }
+
   if (activeCamera) {
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
@@ -317,7 +384,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
-        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="icon-button" aria-label="Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button></div>
+        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "IMPORTING…" : "IMPORT ZIP"}</button><button className="icon-button" aria-label="Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
       <section className="hero" id="home">
         <div className="hero-copy">
@@ -337,6 +404,7 @@ function App() {
         <div className="hero-index">01 / THE ROLLO EXPERIENCE</div>
       </section>
       <section className="intro-strip"><span>NOT JUST A CAMERA APP</span><p>Make the moment. Let it develop.</p><span>EST. FOR MEMORIES</span></section>
+      {importMessage && <p className="album-export-message" role="status">{importMessage}</p>}
       <section className="section-block">
         <div className="section-heading"><div><p className="eyebrow">YOUR FILM ROLLS</p><h2>On the go<span>.</span></h2></div><span className="count-label">{String(cameras.length).padStart(2, '0')} CAMERAS</span></div>
         {cameras.length === 0 ? (
