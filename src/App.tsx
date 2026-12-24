@@ -50,6 +50,7 @@ function App() {
   const [importing, setImporting] = useState(false)
   const [importMessage, setImportMessage] = useState('')
   const importInputRef = useRef<HTMLInputElement>(null)
+  const mergeInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
@@ -308,6 +309,87 @@ function App() {
     }
   }
 
+
+  async function combineAlbums(files: FileList | null) {
+    if (!files || files.length < 2 || importing) return
+    setImporting(true)
+    setImportMessage('')
+    try {
+      const selected = Array.from(files)
+      if (selected.length > 10) throw new Error('一度に統合できるZIPは10個までです。')
+      if (selected.some((file) => file.size > 200 * 1024 * 1024)) throw new Error('200MBを超えるZIPが含まれています。')
+      const combined: PhotoRecord[] = []
+      const sourceNames = new Set<string>()
+      const seen = new Set<string>()
+      let firstCamera: CameraRecord | null = null
+      for (const file of selected) {
+        const zip = await JSZip.loadAsync(file)
+        const manifestFile = zip.file('manifest.json')
+        if (!manifestFile) throw new Error(`${file.name}: manifest.json がありません。`)
+        const manifest = JSON.parse(await manifestFile.async('string')) as {
+          format?: string
+          formatVersion?: number
+          camera?: CameraRecord
+          photos?: Array<{ id: string; file: string; capturedAt: string; filter: FilterId }>
+        }
+        const source = manifest.camera
+        if (manifest.format !== 'ROLLO_ALBUM' || manifest.formatVersion !== 1 || !source ||
+            !source.id || !source.name || !source.createdAt || !Array.isArray(manifest.photos)) {
+          throw new Error(`${file.name}: 対応していないROLLOアルバムです。`)
+        }
+        if (!firstCamera) firstCamera = source
+        sourceNames.add(source.name)
+        if (combined.length + manifest.photos.length > 500) throw new Error('統合できる写真は合計500枚までです。')
+        for (const item of manifest.photos) {
+          if (!item.id || !item.capturedAt || !['GOLD', 'SOFT', 'CLASSIC', 'FLASH'].includes(item.filter) ||
+              !/^photos\/frame-\d{3}\.jpg$/.test(item.file)) throw new Error('写真情報に不正な項目があります。')
+          if (seen.has(item.id)) continue
+          const entry = zip.file(item.file)
+          if (!entry || entry.dir) throw new Error(`画像ファイルがありません: ${item.file}`)
+          const blob = await entry.async('blob')
+          if (!blob.size || blob.size > 20 * 1024 * 1024) throw new Error('画像が空、または20MBを超えています。')
+          seen.add(item.id)
+          combined.push({
+            id: item.id,
+            cameraId: '',
+            capturedAt: item.capturedAt,
+            filter: item.filter,
+            image: new Blob([blob], { type: 'image/jpeg' }),
+            sourceCameraId: source.id,
+            sourceCameraName: source.name,
+          })
+        }
+      }
+      if (!firstCamera || combined.length === 0) throw new Error('統合できる写真がありません。')
+      const createdAt = new Date().toISOString()
+      const mergedCamera: CameraRecord = {
+        id: crypto.randomUUID(),
+        name: `Shared album · ${firstCamera.name}`,
+        frameLimit: combined.length,
+        defaultFilter: 'CLASSIC',
+        developPreset: 'STANDARD',
+        challengeEnabled: false,
+        liveWallEnabled: false,
+        createdAt,
+        developedAt: createdAt,
+      }
+      await db.transaction('rw', db.cameras, db.photos, async () => {
+        await db.cameras.add(mergedCamera)
+        for (const photo of combined) {
+          photo.cameraId = mergedCamera.id
+          await db.photos.add(photo)
+        }
+      })
+      await refreshCameras()
+      setImportMessage(`統合完了：${combined.length}枚の写真を「${mergedCamera.name}」にまとめました。`)
+    } catch (error) {
+      setImportMessage(error instanceof Error ? error.message : 'アルバムの統合に失敗しました。')
+    } finally {
+      setImporting(false)
+      if (mergeInputRef.current) mergeInputRef.current.value = ''
+    }
+  }
+
   if (activeCamera) {
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
@@ -384,7 +466,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="wordmark" href="#home" aria-label="ROLLO home">rollo<span>.</span></a>
-        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "IMPORTING…" : "IMPORT ZIP"}</button><button className="icon-button" aria-label="Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
+        <div className="topbar-right"><span className="folio-mark">A folio. project</span><button className="text-button" onClick={() => importInputRef.current?.click()} disabled={importing}>{importing ? "読み込み中…" : "ZIPを読み込む"}</button><button className="text-button" onClick={() => mergeInputRef.current?.click()} disabled={importing}>複数アルバムを統合</button><input ref={mergeInputRef} type="file" accept=".zip,application/zip" multiple hidden onChange={(event) => { void combineAlbums(event.target.files) }} /><button className="icon-button" aria-label="Create camera" onClick={() => setShowCreate(true)}><Plus size={19} /></button><input ref={importInputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void importAlbum(file) }} /></div>
       </header>
       <section className="hero" id="home">
         <div className="hero-copy">
