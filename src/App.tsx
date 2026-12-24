@@ -730,7 +730,7 @@ function App() {
       </header>
       <section className="mobile-welcome" id="home">
         <div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
-        <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button>
+        <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button><button className="mobile-config-import" type="button" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}><Download size={14}/> カメラ設定を読み込む · IMPORT CAMERA SETUP</button>
       </section>
       {importMessage && <p className="album-export-message" role="status">{importMessage}</p>}
       <section className="section-block rolls-section" id="rolls">
@@ -748,7 +748,7 @@ function App() {
         <div><span className="manifesto-number">02</span><h3>Wait<br /><em>together.</em></h3><p>Let the anticipation become part of the memory.</p></div>
         <div><span className="manifesto-number">03</span><h3>See it<br /><em>again.</em></h3><p>When the roll develops, relive the day as it was.</p></div>
       </div></section>
-      <footer className="footer"><a className="wordmark" href="#home">rollo<span>.</span></a><span>Life, in film.</span><span>MADE WITH CARE BY FOLIO.</span></footer>
+      <footer className="footer"><a className="wordmark" href="#home">rollo<span>.</span></a><span>Life, in film.</span><span>この端末内に保存 · STORED ON THIS DEVICE</span><span>MADE WITH CARE BY FOLIO.</span></footer>
 
       <nav className="mobile-tabbar" aria-label="メインメニュー / Main navigation">
         <button className="mobile-tab active" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><Home size={19}/><span>ホーム</span><small>HOME</small></button>
