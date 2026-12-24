@@ -113,3 +113,45 @@
  .mobile-create-button{max-width:420px;border-radius:4px}
  .rolls-section{padding:40px 10% 90px}
 }
+
+
+/* PHASE 11 — MOBILE CAMERA CONTROLS */
+@media(max-width:600px){
+ .shoot-screen{min-height:100svh;max-width:none;padding-bottom:env(safe-area-inset-bottom)}
+ .shoot-topbar{height:60px;min-height:60px;padding:0 14px;gap:12px;background:#29231F;position:sticky;top:0;z-index:6}
+ .shoot-back{width:36px;height:36px;flex:0 0 36px}
+ .shoot-camera-name{font-size:16px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .shoot-subtitle{font-size:7px;letter-spacing:.1em}
+ .shoot-counter{font-size:16px}
+ .viewfinder-wrap{aspect-ratio:4/5;height:min(46svh,440px);max-height:none;min-height:260px;flex:0 0 auto}
+ .viewfinder-video{object-fit:cover}
+ .viewfinder-overlay{inset:13px 13px auto;font-size:7px}
+ .frame-counter-strip{min-height:24px;padding:6px 12px;gap:4px}
+ .frame-dot{height:4px}
+ .shoot-controls{padding:13px 16px 0;max-width:560px;display:flex;flex-direction:column;gap:13px}
+ .shoot-challenge{margin:0}
+ .shoot-challenge-heading{font-size:8px}
+ .challenge-main-theme{min-height:68px;padding:10px 13px}
+ .challenge-main-theme strong{font-size:18px}
+ .challenge-main-theme small{font-size:7px}
+ .challenge-main-theme>span{font-size:7px}
+ .challenge-secondary-themes{margin-top:7px}
+ .challenge-shared-themes{margin-top:8px}
+ .shoot-filter-row{display:block}
+ .shoot-filter-row .field-label{display:block;margin-bottom:8px;font-size:8px}
+ .shoot-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .shoot-filter{min-width:0;min-height:38px;padding:8px 3px;border-radius:7px;font-size:9px;letter-spacing:.01em}
+ .camera-error{margin:0;font-size:10px}
+ .shutter-area{position:sticky;bottom:0;z-index:5;width:calc(100% + 32px);margin:0 -16px;padding:12px 16px calc(13px + env(safe-area-inset-bottom));gap:6px;background:rgba(41,35,31,.97);border-top:1px solid rgba(244,235,221,.13);backdrop-filter:blur(14px)}
+ .remaining-label{font-size:8px;color:#D7B99A;letter-spacing:.12em}
+ .shutter-button{width:72px;height:72px;padding:6px;touch-action:manipulation}
+ .shutter-hint{font-size:7px;letter-spacing:.13em}
+ .no-preview-note{font-size:8px;line-height:1.5;padding:10px 0 13px;border-top:0;margin:0}
+ .develop-button{width:100%;min-height:48px;margin:0 0 14px}
+}
+@media(max-width:380px){
+ .viewfinder-wrap{height:42svh;min-height:230px}
+ .shoot-controls{padding-left:12px;padding-right:12px}
+ .shutter-area{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}
+ .shoot-filter{font-size:8px}
+}
