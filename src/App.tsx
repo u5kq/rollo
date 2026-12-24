@@ -639,7 +639,7 @@ function App() {
       <section className="live-wall-content">
         <div className="live-wall-intro"><span className="eyebrow">SAME WI-FI EXPERIMENT · 同じWi-Fiで接続実験</span><h1>Moments,<br/><em>together.</em></h1><p>写真を撮ったら、すぐに大きな画面へ。<br/><span>Send each frame directly to a shared display.</span></p></div>
         {!liveWallAdvanced ? <section className="live-room-intro">
-          <div className="live-room-banner"><div className="live-room-banner-icon"><Users size={25}/></div><div><span className="field-label">ONE ROOM · MANY CAMERAS</span><h2>みんなで、ひとつのフィルムに。</h2><p>ひとつのQRコードから、いろいろな端末で参加できるLIVE WALLを準備中です。</p></div></div>
+          <div className="live-room-banner"><div className="live-room-banner-icon"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><div><span className="field-label">ONE ROOM · MANY CAMERAS</span><h2>みんなで、ひとつのフィルムに。</h2><p>ひとつのQRコードから、いろいろな端末で参加できるLIVE WALLを準備中です。</p></div></div>
           <div className="live-room-steps">
             <article><span>01</span><strong>ルームを作成</strong><small>CREATE A ROOM</small><p>表示端末でルームを準備。参加用QRを表示します。</p></article>
             <article><span>02</span><strong>QRで参加</strong><small>JOIN BY QR</small><p>iPhone・Android・タブレットからブラウザで参加。</p></article>
@@ -735,7 +735,7 @@ function App() {
     if (isDeveloping || isFull) return (
       <main className="develop-screen">
         <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
-        <section className="develop-content"><div className="develop-emblem"><Film size={42} strokeWidth={1.1} /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
+        <section className="develop-content"><div className="develop-emblem"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
           <p className="develop-description">{isDeveloping ? 'Your photographs are tucked away in the darkroom. Come back when the timer reaches zero.' : 'Every frame is safely tucked away. Start developing when you are ready to see them.'}</p>
           {isDeveloping ? <>
             <div className="countdown-block"><span>TIME REMAINING · 残り時間</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div>
@@ -827,14 +827,14 @@ function App() {
       </header>
       <button className="live-wall-launch" onClick={() => { setLiveWallMode("display"); setShowLiveWall(true) }}><Users size={16}/> LIVE WALL · ネットワーク接続実験 <ArrowRight size={15}/></button>
       <section className="mobile-welcome" id="home">
-        <div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
+        <div className="mobile-welcome-art" aria-hidden="true"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /><span className="mascot-photo-card" /></div><div className="mobile-welcome-copy"><p className="eyebrow"><span className="eyebrow-dot" /> YOUR MOMENTS, ON FILM · 思い出をフィルムに</p><h1>Life, <em>in film.</em></h1><p>撮る。待つ。思い出になる。<br /><span>Capture the moment. Let it develop.</span></p></div>
         <button className="mobile-create-button" onClick={() => setShowCreate(true)}><span className="mobile-create-icon"><Plus size={20}/></span><span><strong>カメラを作成</strong><small>CREATE A NEW CAMERA</small></span><ArrowRight size={18}/></button><button className="mobile-config-import" type="button" onClick={() => cameraConfigInputRef.current?.click()} disabled={importing}><Download size={14}/> カメラ設定を読み込む · IMPORT CAMERA SETUP</button>
       </section>
       {importMessage && <p className="album-export-message" role="status">{importMessage}</p>}
       <section className="section-block rolls-section" id="rolls">
         <div className="section-heading"><div><p className="eyebrow">YOUR FILM ROLLS · あなたのカメラ</p><h2>マイカメラ<span>.</span></h2></div><span className="count-label">{String(cameras.length).padStart(2, '0')} 台</span></div>
         {cameras.length === 0 ? (
-          <div className="empty-state"><div className="empty-icon"><Film size={24} strokeWidth={1.4} /></div><h3>最初のフィルムを始めよう。</h3><p>カメラを作成して、日々の瞬間を残しましょう。<br /><span>Make your first camera and capture life.</span></p><button className="text-button" onClick={() => setShowCreate(true)}>カメラを作成 · CREATE CAMERA <ArrowRight size={15} /></button></div>
+          <div className="empty-state"><div className="empty-icon"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><h3>最初のフィルムを始めよう。</h3><p>カメラを作成して、日々の瞬間を残しましょう。<br /><span>Make your first camera and capture life.</span></p><button className="text-button" onClick={() => setShowCreate(true)}>カメラを作成 · CREATE CAMERA <ArrowRight size={15} /></button></div>
         ) : (
           <div className="camera-list">{cameras.map((camera, index) => (
             <button className="camera-card" key={camera.id} onClick={() => setActiveCamera(camera)}><div className="card-index">{String(index + 1).padStart(2, '0')}</div><div className="card-film"><Aperture size={25} strokeWidth={1.2} /></div><div className="card-info"><h3>{camera.name}</h3><p>{camera.frameLimit} frames <span>·</span> {camera.defaultFilter} <span>·</span> {presets.find((item) => item.id === camera.developPreset)?.duration}</p></div><span className="local-tag"><span /> ON THIS DEVICE</span><ChevronRight size={18} className="card-arrow" /></button>
