@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Aperture, ArrowLeft, ArrowRight, Check, ChevronRight, Clock3, Film, Plus, Sparkles, Users, X } from 'lucide-react'
-import { db, type CameraRecord, type DevelopPresetId, type FilterId } from './database/db'
+import { db, type CameraRecord, type DevelopPresetId, type FilterId, type PhotoRecord } from './database/db'
 
 const presets: { id: DevelopPresetId; label: string; duration: string }[] = [
   { id: 'QUICK', label: 'QUICK', duration: '15 min' },
@@ -39,12 +39,19 @@ function App() {
   const [captureFlash, setCaptureFlash] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState<FilterId>('CLASSIC')
   const [capturing, setCapturing] = useState(false)
+  const [clock, setClock] = useState(Date.now())
+  const [albumPhotos, setAlbumPhotos] = useState<(PhotoRecord & { previewUrl: string })[]>([])
   const videoRef = useRef<HTMLVideoElement>(null)
 
   async function refreshCameras() {
     setCameras(await db.cameras.orderBy('createdAt').reverse().toArray())
   }
   useEffect(() => { void refreshCameras() }, [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (videoRef.current && stream) {
@@ -58,11 +65,47 @@ function App() {
     setSelectedFilter(activeCamera.defaultFilter)
     setCameraError('')
     void db.photos.where('cameraId').equals(activeCamera.id).count().then(setFrameCount)
+    if (activeCamera.developedAt) {
+      void db.photos.where('cameraId').equals(activeCamera.id).sortBy('capturedAt').then((photos) => {
+        setAlbumPhotos(photos.map((photo) => ({ ...photo, previewUrl: URL.createObjectURL(photo.image) })))
+      })
+    } else {
+      setAlbumPhotos([])
+    }
     return () => {
       stream?.getTracks().forEach((track) => track.stop())
       setStream(null)
     }
   }, [activeCamera?.id])
+
+  const developDuration = presets.find((item) => item.id === activeCamera?.developPreset)?.duration ?? '3 hours'
+  const developMilliseconds: Record<DevelopPresetId, number> = { QUICK: 15 * 60_000, SHORT: 60 * 60_000, STANDARD: 3 * 60 * 60_000, SLOW: 12 * 60 * 60_000, CLASSIC: 24 * 60 * 60_000 }
+  const developEndsAt = activeCamera?.developStartedAt ? new Date(new Date(activeCamera.developStartedAt).getTime() + developMilliseconds[activeCamera.developPreset]).getTime() : null
+  const developRemaining = developEndsAt === null ? 0 : Math.max(0, developEndsAt - clock)
+  const formatRemaining = (milliseconds: number) => {
+    const total = Math.ceil(milliseconds / 1000)
+    const hours = Math.floor(total / 3600)
+    const minutes = Math.floor((total % 3600) / 60)
+    const seconds = total % 60
+    return [hours, minutes, seconds].map((value) => String(value).padStart(2, '0')).join(':')
+  }
+
+  async function beginDeveloping() {
+    if (!activeCamera || activeCamera.developStartedAt) return
+    const updated = { ...activeCamera, developStartedAt: new Date().toISOString() }
+    await db.cameras.put(updated)
+    setActiveCamera(updated)
+    stream?.getTracks().forEach((track) => track.stop())
+    setStream(null)
+  }
+
+  useEffect(() => {
+    if (!activeCamera?.developStartedAt || activeCamera.developedAt || !developEndsAt || clock < developEndsAt) return
+    const updated = { ...activeCamera, developedAt: new Date(developEndsAt).toISOString() }
+    void db.cameras.put(updated).then(() => setActiveCamera(updated))
+  }, [clock, activeCamera?.developStartedAt, activeCamera?.developedAt])
+
+  useEffect(() => () => albumPhotos.forEach((photo) => URL.revokeObjectURL(photo.previewUrl)), [albumPhotos])
 
   async function startCamera() {
     setCameraError('')
@@ -140,6 +183,26 @@ function App() {
 
   if (activeCamera) {
     const isFull = frameCount >= activeCamera.frameLimit
+    const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
+    if (activeCamera.developedAt) return (
+      <main className="album-screen">
+        <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> PHOTOS</i></span></header>
+        <section className="album-heading"><span className="eyebrow">THE WAIT WAS WORTH IT</span><h1>Your memories,<br /><em>revealed.</em></h1><p>Developed {new Date(activeCamera.developedAt).toLocaleString()}</p></section>
+        <div className="album-grid">{albumPhotos.map((photo, index) => <figure className="album-photo" key={photo.id}><img src={photo.previewUrl} alt={\`Film frame \${index + 1}\`} /><figcaption><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{new Date(photo.capturedAt).toLocaleDateString()}</span></figcaption></figure>)}</div>
+        {albumPhotos.length === 0 && <p className="album-empty">No photographs were saved in this roll.</p>}
+        <footer className="album-footer">ROLLO · LIFE, IN FILM.</footer>
+      </main>
+    )
+    if (isDeveloping || isFull) return (
+      <main className="develop-screen">
+        <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
+        <section className="develop-content"><div className="develop-emblem"><Film size={42} strokeWidth={1.1} /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
+          <p className="develop-description">{isDeveloping ? 'Your photographs are tucked away in the darkroom. Come back when the timer reaches zero.' : 'Every frame is safely tucked away. Start developing when you are ready to see them.'}</p>
+          {isDeveloping ? <div className="countdown-block"><span>TIME REMAINING</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div> : <button className="primary-button develop-button" onClick={beginDeveloping}>Start developing <ArrowRight size={16} /></button>}
+          <div className="develop-filmstrip">{Array.from({ length: Math.min(frameCount, 12) }, (_, i) => <span key={i} />)}</div><p className="develop-lock-note"><Clock3 size={13} /> Photos stay hidden until development is complete.</p>
+        </section>
+      </main>
+    )
     return (
       <main className="shoot-screen">
         <header className="shoot-topbar">
@@ -163,6 +226,7 @@ function App() {
             <button className={isFull ? 'shutter-button disabled' : 'shutter-button'} onClick={capturePhoto} disabled={!stream || isFull || capturing} aria-label="Take photo"><span /></button>
             <span className="shutter-hint">{isFull ? 'Ready for development' : 'TAP TO CAPTURE'}</span>
           </div>
+          {isFull && <button className="primary-button develop-button" onClick={beginDeveloping}>Start developing <ArrowRight size={16} /></button>}
           <p className="no-preview-note"><Film size={13} /> 撮影後、現像が完了するまで写真は確認できません。</p>
         </div>
       </main>
