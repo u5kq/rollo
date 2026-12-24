@@ -227,3 +227,26 @@
  .grain-setting input{width:38%}
 }
 @media(prefers-reduced-motion:reduce){.setting-switch span{transition:none}}
+
+
+/* PHASE 15 — DARKROOM DEVELOPING EXPERIENCE */
+.develop-screen{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#49372B 0%,#29231F 52%,#1D1916 100%)}
+.develop-screen:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(244,235,221,.05) 4px)}
+.develop-content{position:relative}
+.develop-emblem{position:relative;box-shadow:0 0 0 9px rgba(217,138,69,.035),0 0 55px rgba(217,138,69,.12);animation:darkroom-breathe 4s ease-in-out infinite}
+.develop-emblem:after{content:'';position:absolute;inset:-13px;border:1px solid rgba(217,138,69,.16);border-radius:50%;animation:darkroom-orbit 16s linear infinite}
+.develop-progress{width:min(390px,100%);margin:22px auto 0;text-align:left}
+.develop-progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;color:#B8A99B}
+.develop-progress-label strong{font-size:12px;font-weight:400;color:#D98A45;font-variant-numeric:tabular-nums}
+.develop-progress-track{height:3px;background:rgba(244,235,221,.13);overflow:hidden}
+.develop-progress-track>span{display:block;height:100%;background:linear-gradient(90deg,#79543D,#D98A45);box-shadow:0 0 12px rgba(217,138,69,.35);transition:width 1s linear}
+.develop-progress p{margin:10px 0 0;color:#B8A99B;font-size:9px;line-height:1.7;text-align:center}
+.develop-filmstrip.developing span{animation:film-in-darkroom 2.8s ease-in-out infinite}
+.develop-filmstrip.developing span:nth-child(2n){animation-delay:.35s}
+.develop-filmstrip.developing span:nth-child(3n){animation-delay:.7s}
+.develop-lock-note{font-size:9px;line-height:1.7;text-align:center;max-width:340px}
+@keyframes darkroom-breathe{0%,100%{box-shadow:0 0 0 9px rgba(217,138,69,.035),0 0 35px rgba(217,138,69,.08)}50%{box-shadow:0 0 0 13px rgba(217,138,69,.07),0 0 65px rgba(217,138,69,.2)}}
+@keyframes darkroom-orbit{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1)}}
+@keyframes film-in-darkroom{0%,100%{background:rgba(217,138,69,.1);border-color:rgba(244,235,221,.2)}50%{background:rgba(217,138,69,.32);border-color:rgba(217,138,69,.6)}}
+@media(max-width:650px){.develop-content{padding:48px 20px 36px}.develop-description{font-size:12px;margin:20px auto 27px}.countdown-block{padding:20px 12px}.develop-progress{margin-top:20px}.develop-filmstrip{gap:5px;margin:34px 0 20px}.develop-filmstrip span{width:21px;height:33px}}
+@media(prefers-reduced-motion:reduce){.develop-emblem,.develop-emblem:after,.develop-filmstrip.developing span{animation:none}.develop-progress-track>span{transition:none}}
