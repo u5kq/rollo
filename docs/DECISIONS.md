@@ -27,6 +27,33 @@ This file distinguishes decisions already made from proposals and unresolved que
 - Initial development presets: 15m, 1h, 3h, 12h, 24h.
 - FILM JOURNAL, GROUP SHUTTER, MEMORY NOTES, PHOTO STRIP, TIME CAPSULE, MEMORY GUESTBOOK, FILM ARCHIVE.
 
+## LIVE WALL network investigation — proposal
+
+The current GitHub Pages prototype only stores the LIVE WALL preference; it does not establish device connections or transmit photos. Do not describe LIVE WALL as working until tested on real devices.
+
+### Candidate architecture to investigate
+1. Local-first transport: WebRTC RTCPeerConnection + RTCDataChannel. After pairing, send each captured JPEG as binary data directly from each participant device to the display device. Keep the display as the receiver and create one peer connection per participant.
+2. Signaling: a small, temporary signaling channel exchanges only room ID, participant ID, SDP offer/answer, and ICE candidates. It must not upload or retain photo bytes. Use short room expiry and random unguessable room credentials.
+3. Network fallback: prefer a direct ICE route when possible; if the network prevents direct connectivity, allow an explicitly configured TURN relay. A relay may carry photo traffic, so disclose this and keep it temporary.
+4. Offline experiment: separately test QR/manual signaling for a no-internet same-LAN session. Treat it as an experimental fallback, not a guaranteed route.
+5. Display: the host device opens a dedicated LIVE WALL screen in fullscreen/kiosk-style mode. Stop immediately rejects new sends; provide a clear remove-all control and define retention before public release.
+
+### Validation order
+- Two devices on the same home Wi-Fi: one display, one shooter.
+- Three or more shooters connected to one display.
+- Different Wi-Fi networks / mobile hotspot.
+- Router client isolation and network interruption.
+- iPhone/iPad Safari and desktop Safari/Chrome.
+- Large image transfer, duplicate prevention, reconnect, and stop behavior.
+- Verify that normal shooting UI still never previews a captured photo.
+
+### Constraints
+- GitHub Pages is static hosting and cannot itself provide WebSocket signaling or a TURN relay.
+- WebRTC still requires signaling before peers can connect; STUN/TURN and ICE determine whether a direct path or relay is used.
+- Same Wi-Fi does not guarantee device-to-device reachability; router isolation and browser privacy/network policies can block it.
+- Do not assume local network discovery by scanning private IP ranges. Pair devices through an explicit room/pairing flow.
+- Never claim support until the real-device/network matrix above has passed.
+
 ## Open decisions
 1. Final master-album ownership and distribution.
 2. LIVE WALL retention/deletion after stopping.
