@@ -1411,3 +1411,18 @@ button,a,input,select{font-family:inherit}
 .local-scanner p{position:absolute;bottom:56px;left:10px;right:10px;text-align:center;color:white;text-shadow:0 1px 4px #000;font-size:12px}
 .local-scanner .secondary-button{margin:10px auto 16px;display:flex}
 @media(min-width:700px){.local-pairing{margin:24px auto;min-height:calc(100vh - 48px);border-radius:30px}.local-pairing-qr{width:280px}}
+
+
+/* LOCAL LIVE WALL + CAMERA — CONNECTED FLOW */
+.local-photo-wall{width:100%;margin-top:26px;padding:18px 16px 20px;border:1px solid rgba(255,248,237,.13);border-radius:22px;background:#302c28;text-align:left}
+.local-photo-wall>.field-label{display:block;color:#f2c34f;font:10px 'DM Mono',monospace;letter-spacing:.1em;margin-bottom:13px}
+.local-photo-wall>p{font-size:12px;line-height:1.7;color:#bdb1a3;margin:0}
+.local-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.local-photo-grid figure{margin:0;min-width:0;overflow:hidden;border-radius:14px;background:#211f1d}
+.local-photo-grid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.local-photo-grid figcaption{padding:8px 9px;color:#e8ddcf;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.local-pairing .guest-camera-preview{display:block;width:100%;max-width:360px;aspect-ratio:3/4;object-fit:cover;background:#171615;border:5px solid #39332d;border-radius:24px}
+.local-pairing .guest-capture-button{background:#f2c34f;color:#29231f}
+.local-pairing .primary-button:disabled{opacity:.42;cursor:not-allowed}
+.local-pairing .text-button{color:#e8d6bf}
+@media(min-width:480px){.local-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
