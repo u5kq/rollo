@@ -617,3 +617,114 @@ button:active{transform:scale(.98)}
 .live-room-notice{background:#FFFCF5;border-radius:20px}
 .live-room-advanced{color:#765447}
 @media(max-width:760px){.mobile-welcome{margin:14px 14px 12px;padding:30px 22px;border-radius:28px}.wordmark:before{width:34px;height:34px}.camera-card{border-radius:21px}.create-panel{border-radius:25px}.mobile-tabbar{padding-bottom:env(safe-area-inset-bottom)}}
+
+
+/* PHASE 28 — ROLLO REFERENCE DIRECTION: DARK FILM CLUB */
+:root{
+  --cream:#F4EEE6;--paper:#FFF9F1;--orange:#E99A62;--brown:#5D5047;
+  --ink:#252321;--muted:#8C8178;--line:rgba(37,35,33,.15);
+  --butter:#F3C65C;--pink:#E6A18C;--mint:#8FB18A;--lilac:#B8A7C9;
+  --soft-shadow:0 16px 42px rgba(37,35,33,.10);
+}
+html,body{background:var(--cream);color:var(--ink)}
+body{background:linear-gradient(180deg,#FAF7F2 0%,#F1EAE1 100%)}
+.app-shell{background:transparent}
+.topbar,.app-topbar{background:rgba(250,247,242,.94);border-bottom:1px solid rgba(37,35,33,.12);backdrop-filter:blur(20px)}
+.wordmark{font-family:'Nunito',sans-serif;font-size:30px;font-weight:1000;letter-spacing:.035em;color:var(--ink);gap:10px}
+.wordmark:before{width:40px;height:40px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:none}
+.wordmark span{color:var(--orange)}
+.folio-mark{color:#8C8178}
+.hero{background:#252321;color:#FFF9F1;border-radius:0 0 30px 30px}
+.hero h1,.hero-description{color:#FFF9F1}
+.hero h1 em{color:var(--butter)}
+.hero .eyebrow,.hero-index,.art-caption{color:#D6C8B9}
+.camera-body{background:#F4EBDD;border:2px solid #252321;box-shadow:inset 0 5px 0 rgba(255,255,255,.6),12px 22px 34px rgba(0,0,0,.28)}
+.camera-brand{color:#252321}.camera-brand span{color:#E99A62}
+.camera-lens{background:#252321;box-shadow:0 7px 0 rgba(0,0,0,.2),inset 0 0 0 7px rgba(255,249,241,.22)}
+.lens-inner{border-color:#D8C4AD}
+.camera-view,.camera-bottom{color:#252321}
+.mobile-welcome{background:radial-gradient(circle at 92% 12%,rgba(243,198,92,.28),transparent 23%),linear-gradient(145deg,#2A2724 0%,#3A332E 100%);color:#FFF9F1;border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 42px rgba(37,35,33,.18)}
+.mobile-welcome-copy h1{color:#FFF9F1}
+.mobile-welcome-copy h1 em{color:#F3C65C}
+.mobile-welcome-copy>p:last-child{color:#E7DDD2}
+.mobile-welcome-copy>p:last-child span{color:#C8B9AA}
+.mobile-welcome:before{color:#F3C65C}.mobile-welcome:after{color:#E99A62}
+.mobile-create-button{background:#F4EEE6;color:#252321;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.mobile-create-icon{background:#F3C65C;color:#252321}
+.live-wall-launch{background:#E8EFE4;border:1px solid rgba(93,130,88,.24);color:#496B45}
+.section-block{background:transparent}
+.section-heading h2,.empty-state h3,.card-info h3{color:#252321}
+.section-heading h2 span{color:#E99A62}
+.count-label{background:#EAE1D7;color:#5D5047}
+.empty-state{background:#FFF9F1;border:1px dashed rgba(93,80,71,.3);border-radius:24px}
+.empty-icon,.create-icon,.success-icon{background:#F3C65C;color:#252321;border-radius:50%}
+.camera-card{background:#FFF9F1;border:1px solid rgba(37,35,33,.12);border-radius:20px;box-shadow:0 8px 24px rgba(37,35,33,.055)}
+.card-film{background:#282522;color:#F3C65C;border-radius:14px}
+.card-arrow{background:#EEE6DC;color:#5D5047}
+.local-tag{background:#E8EFE4;color:#496B45}
+.manifesto{background:#282522;color:#FFF9F1;border-radius:28px}
+.manifesto h3,.manifesto p{color:#FFF9F1}
+.manifesto h3 em{color:#F3C65C}
+.manifesto-number{color:#E99A62}
+.footer{background:#282522;color:#E7DDD2;border-color:rgba(255,255,255,.12)}
+.footer .wordmark{color:#FFF9F1}
+.mobile-tabbar{background:rgba(250,247,242,.96);border-top:1px solid rgba(37,35,33,.12)}
+.mobile-tab.active{background:#282522;color:#FFF9F1}
+.mobile-tab.active svg{color:#F3C65C}
+.create-panel{background:#FFF9F1;border:1px solid rgba(37,35,33,.12);border-radius:26px}
+.modal-backdrop{background:rgba(24,22,20,.68)}
+.text-input,.select-input,.live-wall-code{background:#F8F2EA;border:1px solid rgba(37,35,33,.18);border-radius:13px}
+.filter-option{background:#F8F2EA;border:1px solid rgba(37,35,33,.12);border-radius:15px}
+.filter-option.selected{background:#FFF0D2;border-color:#DDAE4B;box-shadow:0 0 0 2px rgba(243,198,92,.2)}
+.toggle-row,.camera-setting-row{background:#F0E8DE;border:1px solid rgba(37,35,33,.08);border-radius:15px}
+.toggle.active,.setting-switch.active{background:#8FB18A}
+.primary-button,.submit-button,.develop-button{background:#252321;color:#FFF9F1;border-radius:999px;box-shadow:none}
+.primary-button:hover,.submit-button:hover,.develop-button:hover{background:#E99A62;color:#252321}
+.shoot-screen{background:#252321;color:#FFF9F1}
+.shoot-topbar{background:#252321;border-bottom:1px solid rgba(255,249,241,.15)}
+.shoot-back{background:#49423C;border-color:rgba(255,249,241,.18);color:#FFF9F1}
+.shoot-counter{background:#F3C65C;color:#252321;border-radius:999px}
+.viewfinder-wrap{border:7px solid #F4EEE6;border-radius:22px;box-shadow:0 0 0 1px rgba(243,198,92,.45),0 20px 45px rgba(0,0,0,.28)}
+.viewfinder-placeholder{background:linear-gradient(145deg,#51463E,#87705D)}
+.viewfinder-overlay{color:#FFF9F1}
+.frame-counter-strip{background:#F4EEE6}
+.frame-dot.used{background:#E99A62}
+.film-status-panel,.develop-progress,.album-cover,.album-toolbar,.challenge-album,.live-wall-card{background:#FFF9F1;border:1px solid rgba(37,35,33,.12);border-radius:20px;box-shadow:var(--soft-shadow)}
+.film-status-track,.develop-progress-track{background:#E9DED1}
+.film-status-track span,.develop-progress-track span{background:linear-gradient(90deg,#E99A62,#F3C65C)}
+.camera-settings{border-radius:18px;overflow:hidden}
+.camera-settings-toggle{background:#3A3530;border-radius:16px;color:#FFF9F1}
+.camera-settings.open,.camera-settings-content{background:#302C28}
+.camera-setting-row{background:#443B34;color:#FFF9F1;border-color:rgba(255,255,255,.08)}
+.camera-setting-row small,.settings-note{color:#CFC1B3}
+.shoot-challenge,.challenge-main-theme{border-radius:18px}
+.challenge-main-theme{background:linear-gradient(135deg,#F3C65C,#F6DEA0);color:#252321}
+.develop-screen,.album-screen,.live-wall-screen{background:linear-gradient(180deg,#FAF7F2,#F1EAE1);color:#252321}
+.develop-content h1,.album-heading h1,.live-wall-intro h1{font-family:'Nunito',sans-serif;color:#252321}
+.develop-content h1 em,.album-heading h1 em,.live-wall-intro h1 em{font-family:'Playfair Display',serif;color:#D98254}
+.develop-emblem,.reveal-seal{background:#F3C65C;color:#252321;border-radius:50%;box-shadow:none}
+.countdown-block{background:#252321;color:#FFF9F1;border:1px solid rgba(243,198,92,.25);border-radius:20px}
+.album-cover-stats{background:#EEE4D8;border-radius:14px}
+.album-photo{background:#E9DED1;border-radius:14px}
+.photo-viewer{background:rgba(25,23,21,.96)}
+.live-wall-mode button{background:#FFF9F1;border:1px solid rgba(37,35,33,.16);color:#5D5047;border-radius:14px}
+.live-wall-mode button.selected{background:#252321;color:#FFF9F1;border-color:#252321}
+.live-wall-status{background:#E8EFE4;color:#496B45;border:1px solid rgba(143,177,138,.35);border-radius:14px}
+.live-wall-warning,.notice{background:#FFF1D2;border:1px solid rgba(221,174,75,.32);border-radius:14px;color:#5D5047}
+.live-room-banner{background:linear-gradient(135deg,#282522,#403831);color:#FFF9F1;border:1px solid rgba(243,198,92,.22);border-radius:22px}
+.live-room-banner-icon{background:#F3C65C;color:#252321}
+.live-room-steps article{border:1px solid rgba(37,35,33,.08);border-radius:16px}
+.live-room-steps article:nth-child(1){background:#FFF9F1}.live-room-steps article:nth-child(2){background:#E8EFE4}.live-room-steps article:nth-child(3){background:#F9E8DE}
+.live-room-steps article>span{color:#D98254}
+.live-room-device-list span{border-radius:999px}
+.live-room-notice{background:#FFF9F1;border-radius:16px}
+.live-room-advanced{color:#5D5047}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(243,198,92,.8);outline-offset:3px}
+@media(max-width:760px){
+ .mobile-welcome{margin:14px 14px 12px;padding:30px 22px;border-radius:24px}
+ .wordmark:before{width:36px;height:36px}
+ .camera-card{border-radius:17px}
+ .create-panel{border-radius:22px}
+ .mobile-tabbar{padding-bottom:env(safe-area-inset-bottom)}
+ .shoot-screen{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
