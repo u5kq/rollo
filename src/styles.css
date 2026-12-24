@@ -155,3 +155,26 @@
  .shutter-area{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}
  .shoot-filter{font-size:8px}
 }
+
+
+/* PHASE 12 — FILM ADVANCE FEEDBACK */
+.viewfinder-wrap{overflow:hidden}
+.viewfinder-wrap.film-advance .viewfinder-video{animation:rollo-film-advance .42s cubic-bezier(.2,.7,.25,1)}
+.viewfinder-wrap.film-advance .frame-counter-strip{animation:rollo-frame-step .42s ease-out}
+@keyframes rollo-film-advance{
+ 0%{transform:translateY(0) scale(1);filter:brightness(1)}
+ 12%{transform:translateY(3px) scale(1.012);filter:brightness(1.35)}
+ 38%{transform:translateY(-2px) scale(1.006);filter:brightness(.92)}
+ 100%{transform:translateY(0) scale(1);filter:brightness(1)}
+}
+@keyframes rollo-frame-step{
+ 0%{transform:translateY(0);opacity:1}
+ 28%{transform:translateY(4px);opacity:.65}
+ 100%{transform:translateY(0);opacity:1}
+}
+.shutter-button:active:not(.disabled){transform:scale(.94)}
+.shutter-button{transition:transform .12s ease,box-shadow .12s ease}
+@media(prefers-reduced-motion:reduce){
+ .viewfinder-wrap.film-advance .viewfinder-video,.viewfinder-wrap.film-advance .frame-counter-strip{animation:none}
+ .shutter-button{transition:none}
+}
