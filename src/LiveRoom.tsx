@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Copy, QrCode, Users, Wifi, X } from 'lucide-react'
 import QRCode from 'qrcode'
+import LocalQrPairing from './LocalQrPairing'
 
 type Props = { onClose: () => void }
 type Signal = { type: string; peerId?: string; hostPeerId?: string; guests?: number; from?: string; payload?: RTCSessionDescriptionInit | RTCIceCandidateInit }
@@ -9,6 +10,7 @@ const SIGNAL_BASE = ''
 
 export default function LiveRoom({ onClose }: Props) {
   const initialRoom = new URLSearchParams(window.location.search).get('join') || ''
+  const [showLocalPairing, setShowLocalPairing] = useState(false)
   const [roomId, setRoomId] = useState(initialRoom)
   const [role, setRole] = useState<'host' | 'guest'>(initialRoom ? 'guest' : 'host')
   const [joinUrl, setJoinUrl] = useState('')
@@ -225,12 +227,14 @@ export default function LiveRoom({ onClose }: Props) {
     photos.forEach(photo => URL.revokeObjectURL(photo.url))
   },[])
 
+  if (showLocalPairing) return <LocalQrPairing onClose={() => setShowLocalPairing(false)} />
+
   return <main className="live-wall-screen screen-enter">
     <header className="shoot-topbar"><button className="shoot-back" onClick={leave} aria-label="戻る"><ArrowLeft size={19}/></button><div><span className="shoot-camera-name">LIVE WALL</span><span className="shoot-subtitle">ROLLO · LOCAL PHOTO ROOM</span></div><span className="shoot-counter"><Users size={13}/> {role === 'host' ? guestCount : (joined ? 'JOINED' : 'GUEST')}</span></header>
     <section className="live-wall-content">
       <div className="live-wall-intro"><span className="eyebrow">ONE ROOM · MANY CAMERAS</span><h1>Moments,<br/><em>together.</em></h1><p>同じWi-Fiでつながって、みんなの写真をひとつの画面へ。</p></div>
       {role === 'host' ? <>
-        <section className="live-wall-card live-host-create">
+        <section className="live-wall-card live-host-create"><button className="primary-button" onClick={() => setShowLocalPairing(true)}><QrCode size={17}/> QRでWi-Fi接続を試す</button>
           <span className="field-label">DISPLAY · 表示端末</span><h2>みんなの写真を集めよう。</h2><p>この端末を表示画面にして、参加用QRコードを発行します。</p>
           {!roomId ? <button className="primary-button" onClick={() => void createRoom()}><QrCode size={17}/> ルームを作成する</button> : <div className="live-room-qr"><img src={qr} alt="参加用QRコード"/><strong>{guestCount}人が参加中 · CONNECTED</strong><small>参加者は同じWi-Fiに接続してQRを読み取ってください。</small><button className="text-button" onClick={() => void navigator.clipboard.writeText(joinUrl)}><Copy size={14}/> 参加リンクをコピー</button></div>}
         </section>
