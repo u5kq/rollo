@@ -44,6 +44,12 @@ function App() {
   const [challengePersonalThemes, setChallengePersonalThemes] = useState<string[]>(['', '', ''])
   const [challengeMainIndex, setChallengeMainIndex] = useState(0)
   const [liveWall, setLiveWall] = useState(false)
+  const [showLiveWall, setShowLiveWall] = useState(false)
+  const [liveWallMode, setLiveWallMode] = useState<'display' | 'camera'>('display')
+  const [liveWallOffer, setLiveWallOffer] = useState('')
+  const [liveWallAnswer, setLiveWallAnswer] = useState('')
+  const [liveWallStatus, setLiveWallStatus] = useState('接続方法を選んでください。 · CHOOSE A CONNECTION MODE.')
+  const [liveWallImages, setLiveWallImages] = useState<{ id: string; url: string; name: string }[]>([])
   const [saved, setSaved] = useState(false)
   const [activeCamera, setActiveCamera] = useState<CameraRecord | null>(null)
   const [frameCount, setFrameCount] = useState(0)
@@ -70,6 +76,9 @@ function App() {
   const mergeInputRef = useRef<HTMLInputElement>(null)
   const cameraConfigInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const liveWallPeerRef = useRef<RTCPeerConnection | null>(null)
+  const liveWallChannelRef = useRef<RTCDataChannel | null>(null)
+  const liveWallIncomingRef = useRef<{ id: string; name: string; chunks: ArrayBuffer[] } | null>(null)
 
   async function refreshCameras() {
     setCameras(await db.cameras.orderBy('createdAt').reverse().toArray())
