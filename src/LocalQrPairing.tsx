@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Camera, CheckCircle2, Copy, Grid3X3, Image as ImageIcon, QrCode, ScanLine, Send, X } from 'lucide-react'
+import { ArrowLeft, Camera, CheckCircle2, Copy, Grid3X3, Image as ImageIcon, QrCode, ScanLine, X } from 'lucide-react'
 import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import { acceptGuestResponse, createGuestResponse, createHostInvite, type GuestResponse, type HostInvite } from './localQrWebRtc'
