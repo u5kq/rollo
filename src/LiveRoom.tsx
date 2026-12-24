@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Camera, CheckCircle2, Copy, Monitor, QrCode, Users, Wifi, X } from 'lucide-react'
+import { ArrowLeft, Camera, Copy, QrCode, Users, Wifi, X } from 'lucide-react'
 import QRCode from 'qrcode'
 
 type Props = { onClose: () => void }
@@ -12,7 +12,6 @@ export default function LiveRoom({ onClose }: Props) {
   const [roomId, setRoomId] = useState(initialRoom)
   const [role, setRole] = useState<'host' | 'guest'>(initialRoom ? 'guest' : 'host')
   const [joinUrl, setJoinUrl] = useState('')
-  const [hostToken, setHostToken] = useState('')
   const [qr, setQr] = useState('')
   const [status, setStatus] = useState(initialRoom ? '参加の準備ができました。' : '同じWi-Fiでルームを作成できます。')
   const [guestCount, setGuestCount] = useState(0)
@@ -24,11 +23,9 @@ export default function LiveRoom({ onClose }: Props) {
   const [cameraReady, setCameraReady] = useState(false)
   const socketRef = useRef<WebSocket | null>(null)
   const peersRef = useRef(new Map<string, RTCPeerConnection>())
-  const hostIdRef = useRef('')
   const channelRef = useRef<RTCDataChannel | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
-  const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
   const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
 
   function queueOrAddIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {
@@ -76,7 +73,6 @@ export default function LiveRoom({ onClose }: Props) {
 
   async function makeGuestOffer(hostId: string) {
     if (peersRef.current.has(hostId)) return
-    hostIdRef.current = hostId
     const pc = new RTCPeerConnection({iceServers:[]})
     peersRef.current.set(hostId,pc)
     const channel = pc.createDataChannel('rollo-live-wall')
@@ -121,7 +117,7 @@ export default function LiveRoom({ onClose }: Props) {
           peersRef.current.set(peerId,pc)
           pc.onicecandidate = e => { if (e.candidate) { try { send({type:'ice',to:peerId,payload:e.candidate.toJSON()}) } catch {/* socket may close */} } }
           pc.ondatachannel = e => attachPhotoChannel(e.channel)
-          await pc.setRemoteDescription(message.payload)
+          await pc.setRemoteDescription(message.payload as RTCSessionDescriptionInit)
           await flushIce(peerId, pc)
           const answer = await pc.createAnswer()
           await pc.setLocalDescription(answer)
