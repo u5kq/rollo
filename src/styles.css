@@ -378,3 +378,135 @@
 .live-wall-warning{margin-top:24px;padding:14px;border:1px solid rgba(121,84,61,.2);color:#79543D;font-size:9px;line-height:1.8}
 @media(max-width:650px){.live-wall-launch{width:calc(100% - 28px);font-size:8px}.live-wall-content{width:calc(100% - 28px);padding-top:20px}.live-wall-card{padding:15px}.live-wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-wall-actions{align-items:stretch;flex-direction:column}.live-wall-actions button{width:100%}}
 
+/* ROLLO VISUAL REFRESH — SOFT FILM CLUB */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+:root{font-family:'Nunito','DM Sans',sans-serif;--cream:#F7F0E4;--paper:#FFFCF6;--orange:#D98A45;--butter:#F0C96A;--brown:#79543D;--ink:#302820;--muted:#938170;--line:rgba(75,55,39,.14);--soft-shadow:0 14px 40px rgba(78,56,36,.08)}
+body{background:radial-gradient(circle at 12% 8%,rgba(240,201,106,.12),transparent 24rem),var(--cream);color:var(--ink)}
+button{border-radius:999px;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button:active{transform:scale(.98)}
+.app-shell{max-width:1480px;padding-bottom:34px}
+.topbar,.app-topbar{height:78px;padding:0 clamp(18px,5vw,72px);border-bottom:1px solid rgba(121,84,61,.13);background:rgba(255,252,246,.76);backdrop-filter:blur(16px)}
+.wordmark{display:inline-flex;align-items:center;gap:9px;font-family:'Nunito',sans-serif;font-weight:900;font-size:29px;letter-spacing:-1.8px}
+.wordmark:before{content:'';display:inline-block;width:35px;height:35px;background:url('/rollo/icons/rollo.svg') center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(41,35,31,.1))}
+.wordmark span{color:var(--orange)}
+.folio-mark{font-size:9px;letter-spacing:.14em}
+.icon-button{border-radius:50%;background:var(--paper);box-shadow:0 4px 14px rgba(78,56,36,.06)}
+.primary-button,.submit-button,.develop-button{border-radius:999px;min-height:50px;padding:0 24px;box-shadow:0 8px 18px rgba(48,40,32,.12);font-family:'Nunito',sans-serif;font-weight:800;letter-spacing:.01em}
+.primary-button:hover,.submit-button:hover,.develop-button:hover{background:var(--brown);box-shadow:0 12px 22px rgba(48,40,32,.16)}
+.text-button{border-radius:999px;padding:10px 15px;background:rgba(255,252,246,.72)}
+.mobile-welcome{position:relative;max-width:1120px;margin:24px auto 12px;padding:clamp(26px,5vw,58px);border:1px solid rgba(121,84,61,.12);border-radius:34px;background:linear-gradient(135deg,#FFFDF8 0%,#F2E4D0 100%);box-shadow:var(--soft-shadow);overflow:hidden}
+.mobile-welcome:after{content:'✦';position:absolute;right:8%;top:14%;font-size:42px;color:var(--butter);transform:rotate(12deg);text-shadow:20px 32px 0 rgba(217,138,69,.24)}
+.mobile-welcome-copy{position:relative;z-index:1}
+.mobile-welcome-copy .eyebrow{font-size:9px;letter-spacing:.13em}
+.mobile-welcome-copy h1{font-family:'Nunito',sans-serif;font-size:clamp(54px,8vw,92px);font-weight:900;letter-spacing:-.07em;line-height:.95}
+.mobile-welcome-copy h1 em{font-family:'Playfair Display',serif;color:var(--brown);font-weight:500}
+.mobile-welcome-copy>p:last-child{font-size:14px;line-height:1.9;color:var(--brown)}
+.mobile-create-button{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:min(100%,420px);padding:14px 18px;border:1px solid rgba(121,84,61,.12);border-radius:22px;background:var(--ink);color:var(--cream);box-shadow:0 12px 24px rgba(48,40,32,.15)}
+.mobile-create-button>span:nth-child(2){display:grid;gap:2px;text-align:left;flex:1}
+.mobile-create-button strong{font-size:15px;font-weight:900}
+.mobile-create-button small{font:8px 'DM Mono',monospace;letter-spacing:.1em;opacity:.72}
+.mobile-create-icon{width:38px;height:38px;border-radius:14px;background:var(--butter);color:var(--ink);display:grid;place-items:center}
+.mobile-config-import{border-radius:999px;max-width:420px;background:rgba(255,252,246,.72);font-family:'Nunito',sans-serif;font-weight:800}
+.live-wall-launch{border-radius:18px;background:#F0E1CA;border:1px solid rgba(121,84,61,.12);box-shadow:0 5px 16px rgba(78,56,36,.05);font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;letter-spacing:.02em}
+.camera-list{max-width:1120px;margin:20px auto 0;gap:16px}
+.camera-card{border:1px solid rgba(121,84,61,.12);border-radius:24px;background:var(--paper);box-shadow:0 8px 24px rgba(78,56,36,.05);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.camera-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(78,56,36,.1)}
+.card-info{padding:20px}
+.card-arrow{border-radius:50%;background:#F4E6D1}
+.empty-state{border:1px dashed rgba(121,84,61,.3);border-radius:28px;background:rgba(255,252,246,.55);padding:42px 20px}
+.empty-icon,.create-icon,.success-icon{border-radius:22px;background:#F4E6D1;color:var(--brown)}
+.create-panel{border-radius:30px;background:var(--paper);box-shadow:0 28px 90px rgba(41,35,31,.22);border:1px solid rgba(121,84,61,.12)}
+.modal-backdrop{backdrop-filter:blur(7px);background:rgba(41,35,31,.46)}
+.panel-top{border-bottom:1px solid var(--line)}
+.text-input,.select-input,.range-input,.live-wall-code{border-radius:15px;background:#FFFCF7;border:1px solid rgba(121,84,61,.22);font-family:'Nunito',sans-serif}
+.text-input,.select-input{min-height:48px;padding:12px 15px}
+.form-row-label,.field-label{font-family:'Nunito',sans-serif;font-weight:900;font-size:11px;letter-spacing:.04em;color:var(--brown)}
+.toggle-row,.camera-setting-row{border-radius:16px;background:#F7F0E4;padding:13px 15px}
+.filter-options button,.shoot-filters button{border-radius:16px}
+.shoot-screen,.album-screen,.develop-screen,.live-wall-screen{background:linear-gradient(180deg,#FBF6ED 0%,#F3E8D8 100%);color:var(--ink)}
+.shoot-topbar{position:sticky;top:0;z-index:5;background:rgba(255,252,246,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px clamp(14px,4vw,40px);min-height:68px}
+.shoot-back,.close-button{border-radius:50%;background:#F1E3D1;width:42px;height:42px;display:grid;place-items:center}
+.shoot-camera-name{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-.02em}
+.shoot-subtitle{font-family:'DM Mono',monospace;letter-spacing:.08em}
+.shoot-counter{border-radius:999px;padding:8px 13px;background:#F1E3D1;font-family:'DM Mono',monospace}
+.camera-config-share{width:min(900px,calc(100% - 36px));margin:10px auto}
+.camera-config-share button{border-radius:999px;background:#F2E4D0;border-color:rgba(121,84,61,.14);font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;letter-spacing:0}
+.viewfinder-wrap{border:9px solid #FFFCF6;border-radius:30px;box-shadow:0 16px 36px rgba(48,40,32,.14);overflow:hidden}
+.viewfinder-placeholder{border-radius:20px;background:linear-gradient(145deg,#3A3028,#77604B)}
+.viewfinder-overlay{border-radius:20px}
+.frame-counter-strip{background:#FFF9EF;border-radius:0 0 18px 18px;padding:10px}
+.frame-dot{border-radius:50%}
+.film-status-panel{width:min(900px,calc(100% - 36px));margin:18px auto 28px;padding:22px;border-radius:24px;background:var(--paper);border:1px solid rgba(121,84,61,.12);box-shadow:var(--soft-shadow)}
+.film-status-track,.develop-progress-track{border-radius:999px;overflow:hidden;background:#EDE0CE}
+.film-status-track span,.develop-progress-track span{border-radius:999px;background:linear-gradient(90deg,#D98A45,#F0C96A)}
+.shoot-controls{width:min(900px,calc(100% - 36px));margin:0 auto}
+.shoot-controls button{border-radius:999px}
+.shoot-filter-row button{border-radius:15px}
+.no-preview-note,.camera-error,.notice,.settings-note,.local-note{border-radius:16px;padding:13px 16px}
+.develop-content{max-width:720px;margin:0 auto;padding:clamp(32px,7vw,76px) 22px;text-align:center}
+.develop-emblem,.reveal-seal{width:88px;height:88px;margin:0 auto 22px;border-radius:30px;background:#F0DFC5;color:var(--brown);display:grid;place-items:center;box-shadow:0 8px 22px rgba(78,56,36,.08)}
+.develop-content h1,.album-heading h1{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-.06em;line-height:1.03}
+.develop-content h1 em,.album-heading h1 em{font-family:'Playfair Display',serif;color:var(--brown);font-weight:500}
+.countdown-block{margin:26px auto;padding:22px;border-radius:24px;background:var(--ink);color:var(--cream);box-shadow:0 14px 28px rgba(48,40,32,.14)}
+.countdown-block strong{font-family:'DM Mono',monospace;font-size:clamp(30px,7vw,54px);letter-spacing:.02em}
+.develop-progress{padding:20px;border-radius:22px;background:var(--paper);text-align:left}
+.develop-filmstrip{margin-top:28px;border-radius:14px}
+.develop-lock-note{display:flex;justify-content:center;align-items:center;gap:8px;font-size:11px;color:var(--brown)}
+.album-heading{max-width:860px;margin:0 auto;padding:38px 22px 24px;text-align:center}
+.album-cover{max-width:860px;margin:16px auto 34px;padding:18px;border-radius:26px;background:var(--paper);box-shadow:var(--soft-shadow);border:1px solid rgba(121,84,61,.12)}
+.album-cover-image{border-radius:17px;overflow:hidden}
+.album-cover-details{padding:20px 6px}
+.album-cover-stats{border-radius:18px;background:#F3E6D3;padding:13px 17px}
+.album-toolbar{max-width:860px;margin:0 auto;padding:10px 18px;border-radius:18px;background:rgba(255,252,246,.78)}
+.album-photo{border-radius:16px;overflow:hidden;background:#E8DCCB;box-shadow:0 5px 15px rgba(78,56,36,.07)}
+.album-photo img{border-radius:12px}
+.photo-viewer{backdrop-filter:blur(10px)}
+.photo-viewer-main{border-radius:22px;overflow:hidden}
+.challenge-album{border-radius:24px;background:var(--paper);border:1px solid rgba(121,84,61,.12)}
+.live-wall-screen{background:radial-gradient(circle at 90% 4%,rgba(240,201,106,.2),transparent 22rem),linear-gradient(180deg,#FBF6ED,#F3E8D8)}
+.live-wall-content{max-width:980px}
+.live-wall-intro h1{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-.06em}
+.live-wall-intro h1 em{font-family:'Playfair Display',serif;color:var(--brown)}
+.live-wall-mode button{border-radius:16px;background:var(--paper);font-family:'Nunito',sans-serif;font-weight:900;font-size:11px}
+.live-wall-mode button.selected{background:var(--ink);color:var(--cream)}
+.live-wall-card{border-radius:24px;background:var(--paper);border:1px solid rgba(121,84,61,.12);box-shadow:var(--soft-shadow)}
+.live-wall-code{font:11px/1.55 'DM Mono',monospace;padding:14px}
+.live-wall-status{border-radius:15px;background:var(--ink);font-weight:800}
+.live-wall-display{border-top:1px solid var(--line)}
+.live-wall-grid figure{border-radius:16px;background:var(--paper);overflow:hidden;box-shadow:0 5px 15px rgba(78,56,36,.06)}
+.live-wall-grid img{border-radius:11px}
+.live-wall-warning{border-radius:18px;background:rgba(255,252,246,.6);border-color:rgba(121,84,61,.14)}
+.footer,.album-footer{color:var(--muted)}
+.mobile-tabbar{background:rgba(255,252,246,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.mobile-tab{border-radius:15px}
+@media(max-width:760px){
+  .topbar,.app-topbar{height:66px;padding:0 15px}
+  .topbar-right{gap:8px}
+  .wordmark{font-size:25px}
+  .wordmark:before{width:30px;height:30px}
+  .folio-mark{display:none}
+  .mobile-welcome{margin:14px 14px 12px;padding:28px 22px;border-radius:26px}
+  .mobile-welcome:after{right:7%;top:11%;font-size:30px}
+  .mobile-welcome-copy h1{font-size:clamp(52px,15vw,76px)}
+  .live-wall-launch{width:calc(100% - 28px);margin:12px auto;padding:14px 12px;font-size:10px}
+  .camera-list{margin:16px 14px}
+  .shoot-topbar{padding:10px 13px}
+  .shoot-camera-name{font-size:14px}
+  .shoot-subtitle{font-size:8px}
+  .viewfinder-wrap{width:calc(100% - 28px);margin:0 auto;border-width:6px;border-radius:23px}
+  .film-status-panel{width:calc(100% - 28px);padding:17px;border-radius:20px}
+  .shoot-controls{width:calc(100% - 28px)}
+  .album-cover{width:calc(100% - 28px);padding:12px;border-radius:22px}
+  .album-heading{padding:28px 18px 18px}
+  .album-toolbar{width:calc(100% - 28px)}
+  .develop-content{padding-top:34px}
+  .develop-emblem,.reveal-seal{width:72px;height:72px;border-radius:24px}
+  .live-wall-content{width:calc(100% - 28px);padding:18px 0 64px}
+  .live-wall-card{padding:16px}
+}
+@media(min-width:761px){
+  .mobile-welcome{display:block}
+  .mobile-welcome-copy{max-width:720px}
+  .mobile-create-button{margin-top:22px}
+}
+
