@@ -26,6 +26,7 @@ export interface PhotoRecord {
   grainLevel?: number
   dateStamp?: boolean
   flashEnabled?: boolean
+  challengeTheme?: string
   image: Blob
   sourceCameraId?: string
   sourceCameraName?: string
