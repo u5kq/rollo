@@ -8,7 +8,7 @@ const json = (value: unknown, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' },
   })
 
-function randomRoomId() {
+function randomToken() {\n  const bytes = crypto.getRandomValues(new Uint8Array(32))\n  return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('')\n}\n\nfunction randomRoomId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('')
 }
@@ -28,9 +28,9 @@ export default {
       const roomId = randomRoomId()
       const id = env.ROLLO_ROOMS.idFromName(roomId)
       const room = env.ROLLO_ROOMS.get(id)
-      const response = await room.fetch('https://room.internal/create', { method: 'POST' })
+      const response = await room.fetch('https://room.internal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hostToken }) })
       if (!response.ok) return json({ error: 'room_create_failed' }, 503)
-      return json({ roomId, joinUrl: `/join/${roomId}`, expiresInSeconds: 60 * 60 }, 201)
+      return json({ roomId, hostToken, joinUrl: `/join/${roomId}`, expiresInSeconds: 60 * 60 }, 201)
     }
 
     const match = url.pathname.match(/^\/api\/rooms\/([a-f0-9]{32})\/signal$/)
@@ -60,7 +60,7 @@ export class RolloRoom {
     }
 
     const role = url.searchParams.get('role')
-    if (role !== 'host' && role !== 'guest') return new Response('Invalid role', { status: 400 })
+    if (role !== 'host' && role !== 'guest') return new Response('Invalid role', { status: 400 })\n    if (role === 'host' && url.searchParams.get('token') !== await this.state.storage.get<string>('hostToken')) return new Response('Unauthorized host', { status: 401 })
     const createdAt = await this.state.storage.get<number>('createdAt')
     if (!createdAt || Date.now() - createdAt > 60 * 60 * 1000) return new Response('Room expired', { status: 410 })
 
