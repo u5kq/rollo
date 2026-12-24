@@ -192,26 +192,28 @@ function App() {
     setFilmAdvance(true)
     try {
       // Short, locally generated shutter tone; no audio file or network request.
-      try {
-        const AudioContextClass = window.AudioContext
-        if (AudioContextClass) {
-          const audio = new AudioContextClass()
-          const oscillator = audio.createOscillator()
-          const gain = audio.createGain()
-          oscillator.type = 'triangle'
-          oscillator.frequency.setValueAtTime(1500, audio.currentTime)
-          oscillator.frequency.exponentialRampToValueAtTime(420, audio.currentTime + 0.075)
-          gain.gain.setValueAtTime(0.0001, audio.currentTime)
-          gain.gain.exponentialRampToValueAtTime(0.055, audio.currentTime + 0.008)
-          gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.09)
-          oscillator.connect(gain)
-          gain.connect(audio.destination)
-          oscillator.start()
-          oscillator.stop(audio.currentTime + 0.095)
-          window.setTimeout(() => { void audio.close() }, 180)
-        }
-      } catch { /* Audio feedback is optional; capture must still work. */ }
-      try { navigator.vibrate?.(18) } catch { /* Haptics are optional. */ }
+      if (appSound) {
+        try {
+          const AudioContextClass = window.AudioContext
+          if (AudioContextClass) {
+            const audio = new AudioContextClass()
+            const oscillator = audio.createOscillator()
+            const gain = audio.createGain()
+            oscillator.type = 'triangle'
+            oscillator.frequency.setValueAtTime(1500, audio.currentTime)
+            oscillator.frequency.exponentialRampToValueAtTime(420, audio.currentTime + 0.075)
+            gain.gain.setValueAtTime(0.0001, audio.currentTime)
+            gain.gain.exponentialRampToValueAtTime(0.055, audio.currentTime + 0.008)
+            gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.09)
+            oscillator.connect(gain)
+            gain.connect(audio.destination)
+            oscillator.start()
+            oscillator.stop(audio.currentTime + 0.095)
+            window.setTimeout(() => { void audio.close() }, 180)
+          }
+        } catch { /* Audio feedback is optional; capture must still work. */ }
+      }
+      if (appHaptics) { try { navigator.vibrate?.(18) } catch { /* Haptics are optional. */ } }
       const canvas = document.createElement('canvas')
       canvas.width = video.videoWidth
       canvas.height = video.videoHeight
@@ -638,7 +640,7 @@ function App() {
   }
 
   if (showLiveWall) return (
-    <main className="live-wall-screen">
+    <main className="live-wall-screen screen-enter">
       <header className="shoot-topbar"><button className="shoot-back" onClick={() => setShowLiveWall(false)} aria-label="Back"><ArrowLeft size={19}/></button><div><span className="shoot-camera-name">LIVE WALL</span><span className="shoot-subtitle">ROLLO · NETWORK EXPERIMENT</span></div><span className="shoot-counter">BETA</span></header>
       <section className="live-wall-content">
         <div className="live-wall-intro"><span className="eyebrow">SAME WI-FI EXPERIMENT · 同じWi-Fiで接続実験</span><h1>Moments,<br/><em>together.</em></h1><p>写真を撮ったら、すぐに大きな画面へ。<br/><span>Send each frame directly to a shared display.</span></p></div>
@@ -703,7 +705,7 @@ function App() {
         link.click()
       }
       return (
-        <main className="album-screen">
+        <main className="album-screen screen-enter">
           <header className="shoot-topbar"><button className="shoot-back" onClick={() => { setSelectedPhotoIndex(null); setActiveCamera(null); setAlbumPhotos([]) }} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DEVELOPED ALBUM</span></div><span className="shoot-counter">{albumPhotos.length}<i> 枚 · PHOTOS</i></span></header>
           <section className="album-heading reveal-heading">
             <div className="reveal-seal"><img src="/rollo/illustrations/album-spark.svg" alt="" /><span>ROLLO</span></div>
@@ -742,7 +744,7 @@ function App() {
       )
     }
     if (isDeveloping || isFull) return (
-      <main className="develop-screen">
+      <main className="develop-screen screen-enter">
         <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
         <section className="develop-content"><div className="develop-emblem"><img src="/rollo/illustrations/camera-mascot.svg" alt="" /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
           <p className="develop-description">{isDeveloping ? 'Your photographs are tucked away in the darkroom. Come back when the timer reaches zero.' : 'Every frame is safely tucked away. Start developing when you are ready to see them.'}</p>
@@ -759,7 +761,7 @@ function App() {
       </main>
     )
     return (
-      <main className="shoot-screen">
+      <main className="shoot-screen screen-enter">
         <header className="shoot-topbar">
           <button className="shoot-back" onClick={() => { stream?.getTracks().forEach((track) => track.stop()); setStream(null); setActiveCamera(null) }} aria-label="Back"><ArrowLeft size={19} /></button>
           <div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · DISPOSABLE CAMERA</span></div>
