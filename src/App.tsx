@@ -323,6 +323,12 @@ function App() {
           challengeSharedThemes: activeCamera.challengeSharedThemes ?? [],
           challengePersonalThemes: activeCamera.challengePersonalThemes ?? [],
         },
+        album: {
+          photoCount: photos.length,
+          dateRange: photos.length ? { start: photos[0].capturedAt, end: photos[photos.length - 1].capturedAt } : null,
+          coverPhotoId: photos[0]?.id ?? null,
+          filterSummary: photos.reduce<Record<string, number>>((summary, photo) => { summary[photo.filter] = (summary[photo.filter] ?? 0) + 1; return summary }, {}),
+        },
         photos: photos.map((photo, index) => ({
           id: photo.id,
           sourceCameraId: photo.sourceCameraId ?? null,
@@ -331,6 +337,9 @@ function App() {
           frame: index + 1,
           capturedAt: photo.capturedAt,
           filter: photo.filter,
+          grainLevel: photo.grainLevel ?? null,
+          dateStamp: photo.dateStamp ?? false,
+          flashEnabled: photo.flashEnabled ?? false,
           mimeType: photo.image.type || 'image/jpeg',
           size: photo.image.size,
         })),
@@ -339,7 +348,7 @@ function App() {
         photoFolder.file(`frame-${String(index + 1).padStart(3, '0')}.jpg`, photo.image)
       })
       zip.file('manifest.json', JSON.stringify(manifest, null, 2))
-      zip.file('README.txt', 'ROLLO ALBUM PACKAGE\nFormat version: 1\n\nKeep manifest.json and the photos/ folder together. The manifest maps each image to its frame number, capture time, and film filter.\n')
+      zip.file('README.txt', 'ROLLO ALBUM PACKAGE · ROLLO アルバムパッケージ\nFormat version: 1\n\nKeep manifest.json and the photos/ folder together. The manifest includes album details, capture time, film filter, grain, date stamp, and flash settings.\nmanifest.json と photos/ フォルダを一緒に保管してください。アルバム情報、撮影日時、フィルター、粒子感、日付印字、フラッシュ設定を記録しています。\n')
       const archive = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } })
       const url = URL.createObjectURL(archive)
       const link = document.createElement('a')
@@ -509,6 +518,11 @@ function App() {
     if (activeCamera.developedAt) {
       const orderedPhotos = albumOrder === 'oldest' ? albumPhotos : [...albumPhotos].reverse()
       const selectedPhoto = selectedPhotoIndex === null ? null : orderedPhotos[selectedPhotoIndex]
+      const albumDates = orderedPhotos.map((photo) => new Date(photo.capturedAt).getTime()).filter(Number.isFinite)
+      const albumDateStart = albumDates.length ? new Date(Math.min(...albumDates)).toLocaleDateString() : '—'
+      const albumDateEnd = albumDates.length ? new Date(Math.max(...albumDates)).toLocaleDateString() : '—'
+      const filterSummary = orderedPhotos.reduce<Record<string, number>>((summary, photo) => { summary[photo.filter] = (summary[photo.filter] ?? 0) + 1; return summary }, {})
+      const coverPhoto = orderedPhotos[0]
       const downloadPhoto = (photo: PhotoRecord & { previewUrl: string }, index: number) => {
         const link = document.createElement('a')
         link.href = photo.previewUrl
@@ -524,6 +538,18 @@ function App() {
             <h1>Your memories,<br /><em>are here.</em></h1>
             <p className="reveal-subtitle">一枚ずつ、あの日の思い出を。<br /><span>Every frame holds a moment worth keeping.</span></p>
             <div className="reveal-meta"><span>{albumPhotos.length} PHOTOGRAPHS · 写真</span><span>DEVELOPED {new Date(activeCamera.developedAt).toLocaleString()}</span></div>
+          </section>
+          <section className="album-cover" aria-label="アルバム表紙 / Album cover">
+            <div className="album-cover-image">
+              {coverPhoto ? <img src={coverPhoto.previewUrl} alt="アルバム表紙の写真 / Album cover photograph" /> : <div className="album-cover-placeholder"><Aperture size={38} strokeWidth={1.1} /><span>NO FRAME YET</span></div>}
+              <span className="album-cover-mark">ROLLO<br /><i>PHOTO ALBUM</i></span>
+              <span className="album-cover-index">NO. {String(activeCamera.id).slice(-4).toUpperCase()}</span>
+            </div>
+            <div className="album-cover-details">
+              <div><span className="eyebrow">A COLLECTION OF MOMENTS · 思い出の記録</span><h2>{activeCamera.name}</h2><p>{albumDateStart}{albumDateStart !== albumDateEnd ? ` — ${albumDateEnd}` : ''}</p></div>
+              <div className="album-cover-stats"><strong>{albumPhotos.length}</strong><span>FRAMES<br />写真</span></div>
+            </div>
+            <div className="album-cover-filters">{Object.entries(filterSummary).map(([filter, count]) => <span key={filter}>{filter} <b>{count}</b></span>)}</div>
           </section>
           <div className="album-toolbar">
             <label><span>SORT</span><select value={albumOrder} onChange={(event) => { setAlbumOrder(event.target.value as 'oldest' | 'newest'); setSelectedPhotoIndex(null) }}><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
