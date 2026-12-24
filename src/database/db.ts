@@ -10,6 +10,8 @@ export interface CameraRecord {
   defaultFilter: FilterId
   developPreset: DevelopPresetId
   challengeEnabled: boolean
+  challengeSharedThemes?: string[]
+  challengePersonalThemes?: string[]
   liveWallEnabled: boolean
   createdAt: string
   developStartedAt?: string
