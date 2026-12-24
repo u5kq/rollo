@@ -201,7 +201,6 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
       <p className="local-wall-live-status"><span/> LIVE · 同じWi-Fiで写真を受信中</p>
     </> : <>
     <header className="local-pairing-head">
-    <header className="local-pairing-head">
       <button className="shoot-back" onClick={onClose} aria-label="閉じる"><X size={18}/></button>
       <div><span className="field-label">ROLLO · LOCAL LINK</span><h2>Wi-Fiでつながる</h2><small className="local-link-persist">接続はこの画面を閉じても続きます</small></div>
       <span className="local-only-pill">NO CLOUD</span>
