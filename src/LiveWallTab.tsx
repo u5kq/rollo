@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Grid3X3, Image as ImageIcon, Camera } from 'lucide-react'
+import LocalQrPairing from './LocalQrPairing'
 
 type WallPhoto = { id: string; name: string; blob: Blob; url: string }
 type IncomingPhoto = { id: string; name: string; blob: Blob }
@@ -8,20 +9,23 @@ export default function LiveWallTab() {
   const [photos, setPhotos] = useState<WallPhoto[]>([])
   const [layout, setLayout] = useState<'collage'|'grid'|'film'>('collage')
   const channelRef = useRef<BroadcastChannel|null>(null)
+  const photosRef = useRef<WallPhoto[]>([])
+
+  function addPhoto(photo: IncomingPhoto) {
+    if (!photo?.blob || !photo.id) return
+    setPhotos(old => {
+      if (old.some(item => item.id === photo.id)) return old
+      const next = [{ ...photo, url: URL.createObjectURL(photo.blob) }, ...old].slice(0, 80)
+      photosRef.current = next
+      return next
+    })
+  }
 
   useEffect(() => {
     const channel = new BroadcastChannel('rollo-live-wall-v1')
     channelRef.current = channel
     channel.onmessage = event => {
       const data = event.data as { type?: string; photos?: IncomingPhoto[]; photo?: IncomingPhoto }
-      const addPhoto = (photo: IncomingPhoto) => {
-        if (!photo?.blob || !photo.id) return
-        setPhotos(old => {
-          if (old.some(item => item.id === photo.id)) return old
-          const next = [{ ...photo, url: URL.createObjectURL(photo.blob) }, ...old].slice(0, 80)
-          return next
-        })
-      }
       if (data.type === 'wall-snapshot') (data.photos || []).forEach(addPhoto)
       if (data.type === 'wall-photo' && data.photo) addPhoto(data.photo)
     }
@@ -29,7 +33,8 @@ export default function LiveWallTab() {
     return () => {
       channel.close()
       channelRef.current = null
-      setPhotos(old => { old.forEach(photo => URL.revokeObjectURL(photo.url)); return [] })
+      photosRef.current.forEach(photo => URL.revokeObjectURL(photo.url))
+      photosRef.current = []
     }
   }, [])
 
@@ -38,6 +43,7 @@ export default function LiveWallTab() {
       <div><span className="field-label">ROLLO · INSTANT GALLERY</span><h2>LIVE WALL</h2></div>
       <span className="local-only-pill">{photos.length} FRAMES</span>
     </header>
+    <LocalQrPairing onClose={() => undefined} visible inline onPhotoReceived={addPhoto}/>
     <section className={`local-live-wall local-wall-${layout}`}>
       <div className="local-wall-title"><span className="field-label">DEVELOPED MOMENTS</span><h1>Every frame<br/><em>has a story.</em></h1><p>みんなの「今」が、ここに集まる。</p></div>
       <div className="local-wall-toolbar">
