@@ -51,6 +51,10 @@ function App() {
   const [cameraError, setCameraError] = useState('')
   const [captureFlash, setCaptureFlash] = useState(false)
   const [filmAdvance, setFilmAdvance] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [flashEnabled, setFlashEnabled] = useState(false)
+  const [grainLevel, setGrainLevel] = useState(18)
+  const [dateStamp, setDateStamp] = useState(false)
   const [selectedFilter, setSelectedFilter] = useState<FilterId>('CLASSIC')
   const [capturing, setCapturing] = useState(false)
   const [clock, setClock] = useState(Date.now())
@@ -143,6 +147,21 @@ function App() {
     }
   }
 
+  async function toggleFlash() {
+    const next = !flashEnabled
+    setFlashEnabled(next)
+    const track = stream?.getVideoTracks()[0]
+    if (!track) return
+    const capabilities = track.getCapabilities() as MediaTrackCapabilities & { torch?: boolean }
+    if (capabilities.torch) {
+      try {
+        await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] })
+      } catch {
+        setCameraError('LEDフラッシュを切り替えられませんでした。この端末では非対応の場合があります。')
+      }
+    }
+  }
+
   async function capturePhoto() {
     const video = videoRef.current
     if (!video || !activeCamera || !stream || capturing || frameCount >= activeCamera.frameLimit) return
@@ -182,6 +201,46 @@ function App() {
       if (!context) throw new Error('Canvas unavailable')
       context.filter = filterCss[selectedFilter]
       context.drawImage(video, 0, 0, canvas.width, canvas.height)
+      if (grainLevel > 0) {
+        const noiseCanvas = document.createElement('canvas')
+        noiseCanvas.width = 128
+        noiseCanvas.height = 128
+        const noiseContext = noiseCanvas.getContext('2d')
+        if (noiseContext) {
+          const noise = noiseContext.createImageData(128, 128)
+          for (let i = 0; i < noise.data.length; i += 4) {
+            const value = Math.random() > 0.5 ? 255 : 0
+            noise.data[i] = value
+            noise.data[i + 1] = value
+            noise.data[i + 2] = value
+            noise.data[i + 3] = 255
+          }
+          noiseContext.putImageData(noise, 0, 0)
+          const pattern = context.createPattern(noiseCanvas, 'repeat')
+          if (pattern) {
+            context.save()
+            context.globalAlpha = grainLevel / 100 * 0.16
+            context.globalCompositeOperation = 'soft-light'
+            context.fillStyle = pattern
+            context.fillRect(0, 0, canvas.width, canvas.height)
+            context.restore()
+          }
+        }
+      }
+      if (dateStamp) {
+        const date = new Date()
+        const stamp = [String(date.getFullYear()).slice(-2), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join(' ')
+        const size = Math.max(18, Math.round(canvas.width * 0.022))
+        context.save()
+        context.filter = 'none'
+        context.font = `600 ${size}px monospace`
+        context.textAlign = 'right'
+        context.shadowColor = 'rgba(0,0,0,.65)'
+        context.shadowBlur = 4
+        context.fillStyle = '#FFF0D8'
+        context.fillText(stamp, canvas.width - size, canvas.height - size)
+        context.restore()
+      }
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Image encode failed')), 'image/jpeg', 0.9)
       })
@@ -190,6 +249,9 @@ function App() {
         cameraId: activeCamera.id,
         capturedAt: new Date().toISOString(),
         filter: selectedFilter,
+        grainLevel,
+        dateStamp,
+        flashEnabled,
         image: blob,
       })
       setFrameCount((count) => count + 1)
@@ -504,6 +566,26 @@ function App() {
           </div>
           <div className="film-status-track"><span style={{ width: `${Math.min(100, frameCount / activeCamera.frameLimit * 100)}%` }} /></div>
           <p className="film-status-lock"><LockKeyhole size={13} /> 撮影済みの写真は現像完了まで見られません · PHOTOS LOCKED UNTIL DEVELOPED</p>
+        </section>
+        <section className={settingsOpen ? "camera-settings open" : "camera-settings"}>
+          <button type="button" className="camera-settings-toggle" onClick={() => setSettingsOpen((open) => !open)} aria-expanded={settingsOpen}>
+            <span>CAMERA SETTINGS · 撮影設定</span><span>{settingsOpen ? 'CLOSE −' : 'ADJUST ＋'}</span>
+          </button>
+          {settingsOpen && <div className="camera-settings-content">
+            <div className="camera-setting-row">
+              <div><strong>FLASH · フラッシュ</strong><small>対応端末ではLEDライトを使用</small></div>
+              <button type="button" className={flashEnabled ? "setting-switch active" : "setting-switch"} role="switch" aria-checked={flashEnabled} onClick={() => { void toggleFlash() }}><span /></button>
+            </div>
+            <div className="camera-setting-row grain-setting">
+              <div><strong>GRAIN · 粒子感</strong><small>{grainLevel}% · フィルムの質感</small></div>
+              <input aria-label="Grain level" type="range" min="0" max="100" step="5" value={grainLevel} onChange={(event) => setGrainLevel(Number(event.target.value))} />
+            </div>
+            <div className="camera-setting-row">
+              <div><strong>DATE STAMP · 日付印字</strong><small>写真の右下に YY MM DD</small></div>
+              <button type="button" className={dateStamp ? "setting-switch active" : "setting-switch"} role="switch" aria-checked={dateStamp} onClick={() => setDateStamp((value) => !value)}><span /></button>
+            </div>
+            <p className="settings-note">設定は次の撮影から反映されます · SETTINGS APPLY TO THE NEXT FRAME.</p>
+          </div>}
         </section>
         <div className="shoot-controls">
           {activeCamera.challengeEnabled && (personalThemes.length > 0 || sharedThemeLabels.length > 0) && <section className="shoot-challenge" aria-label="撮影テーマ / Photo challenge">
