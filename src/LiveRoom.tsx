@@ -29,8 +29,9 @@ export default function LiveRoom({ onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
+  const pendingIceRef = useRef(new Map<string, RTCIceCandidateInit[]>())
 
-  function addRemoteIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const queued = pendingIceRef.current.get(peerId) || []; queued.push(candidate); pendingIceRef.current.set(peerId, queued); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushRemoteIce(peerId: string, pc: RTCPeerConnection) {\n    const queued = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of queued) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function send(message: {type:string;to?:string;payload?:unknown}) {
+  function addRemoteIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const queued = pendingIceRef.current.get(peerId) || []; queued.push(candidate); pendingIceRef.current.set(peerId, queued); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushRemoteIce(peerId: string, pc: RTCPeerConnection) {\n    const queued = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of queued) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function queueOrAddIce(peerId: string, pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {\n    if (!pc.remoteDescription) { const list = pendingIceRef.current.get(peerId) || []; list.push(candidate); pendingIceRef.current.set(peerId, list); return }\n    void pc.addIceCandidate(candidate).catch(() => setStatus('ネットワーク候補を追加できませんでした。'))\n  }\n\n  async function flushIce(peerId: string, pc: RTCPeerConnection) {\n    const list = pendingIceRef.current.get(peerId) || []; pendingIceRef.current.delete(peerId)\n    for (const candidate of list) await pc.addIceCandidate(candidate).catch(() => undefined)\n  }\n\n  function send(message: {type:string;to?:string;payload?:unknown}) {
     const socket = socketRef.current
     if (!socket || socket.readyState !== WebSocket.OPEN) throw new Error('socket_not_ready')
     socket.send(JSON.stringify(message))
@@ -73,7 +74,7 @@ export default function LiveRoom({ onClose }: Props) {
     setStatus('表示端末に接続しています…')
   }
 
-  function connect(room: string, as: 'host'|'guest') {
+  function connect(room: string, as: 'host'|'guest', token?: string) {
     if (!SIGNAL_BASE) {
       setStatus('接続サーバーのURLが未設定です。Cloudflare Workerの公開後に利用できます。')
       return
@@ -114,12 +115,12 @@ export default function LiveRoom({ onClose }: Props) {
         }
         if (message.type === 'answer' && message.from && message.payload) {
           const pc = peersRef.current.get(message.from)
-          if (pc) await pc.setRemoteDescription(message.payload)
+          if (pc) { await pc.setRemoteDescription(message.payload); await flushIce(message.from, pc) }
           return
         }
         if (message.type === 'ice' && message.from && message.payload) {
           const pc = peersRef.current.get(message.from)
-          if (pc) await pc.addIceCandidate(message.payload)
+          if (pc) queueOrAddIce(message.from, pc, message.payload as RTCIceCandidateInit)
         }
       } catch { setStatus('接続情報を処理できませんでした。もう一度お試しください。') }
     }
@@ -136,7 +137,7 @@ export default function LiveRoom({ onClose }: Props) {
       const url = `${window.location.origin}${import.meta.env.BASE_URL}?join=${id}`
       const image = await QRCode.toDataURL(url,{width:300,margin:2,errorCorrectionLevel:'H',color:{dark:'#282522',light:'#FFF9F1'}})
       setRoomId(id); setJoinUrl(url); setQr(image); setRole('host')
-      connect(id,'host')
+      connect(id,'host',data.hostToken)
     } catch { setStatus('ルームを作成できませんでした。通信環境を確認してください。') }
   }
 
