@@ -99,6 +99,15 @@ All three layouts are required in the product concept. Initial implementation fe
 - No automatic image-content recognition in the initial version.
 - Theme-to-photo association and completion semantics remain open decisions.
 
+### PHOTO CHALLENGE — 初期設定画面
+
+- カメラ作成時にON/OFFを選択できる。
+- ONの場合、全員共通テーマをテーマライブラリから複数選択できる。
+- 作成者本人の個人テーマを最大3つまで自由入力できる。
+- テーマ設定はカメラ情報として端末内に保存し、アルバムZIPにも含める。
+- OFFの場合はテーマ設定を保存しない。
+- 現段階では撮影画面へのテーマ表示、テーマと写真の紐付け、達成判定は未実装。メインテーマ切替方法など未決定事項を確定してから追加する。
+
 ## 10. Candidate companion features
 
 - FILM JOURNAL — event, date, members, and camera history.
