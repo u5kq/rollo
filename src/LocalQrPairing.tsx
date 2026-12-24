@@ -5,7 +5,7 @@ import jsQR from 'jsqr'
 import { acceptGuestResponse, createGuestResponse, createHostInvite, type GuestResponse, type HostInvite } from './localQrWebRtc'
 
 type Props = { onClose: () => void; visible: boolean }
-type Photo = { id: string; url: string; name: string }
+type Photo = { id: string; url: string; name: string; blob: Blob }
 
 export default function LocalQrPairing({ onClose, visible }: Props) {
   const [mode, setMode] = useState<'choose'|'host'|'guest'>('choose')
@@ -33,6 +33,26 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
   const peersRef = useRef<RTCPeerConnection[]>([])
   const channelsRef = useRef<RTCDataChannel[]>([])
   const currentInviteRef = useRef<HostInvite|null>(null)
+  const wallChannelRef = useRef<BroadcastChannel|null>(null)
+
+  useEffect(() => {
+    const wallChannel = new BroadcastChannel('rollo-live-wall-v1')
+    wallChannelRef.current = wallChannel
+    wallChannel.onmessage = event => {
+      if (event.data?.type === 'wall-ready') {
+        wallChannel.postMessage({ type: 'wall-snapshot', photos: photosRef.current.map(photo => ({ id: photo.id, name: photo.name, blob: photo.blob })) })
+      }
+    }
+    return () => { wallChannel.close(); wallChannelRef.current = null }
+  }, [])
+
+  function openLiveWallTab() {
+    const url = new URL(window.location.href)
+    url.searchParams.set('live-wall', '1')
+    url.searchParams.delete('join')
+    const tab = window.open(url.toString(), '_blank', 'noopener,noreferrer')
+    if (!tab) setError('新しいタブが開けませんでした。ポップアップを許可してください。')
+  }
 
   function attachPhotoChannel(channel: RTCDataChannel, side: 'host'|'guest') {
     let incoming: { id: string; name: string; chunks: ArrayBuffer[] } | null = null
@@ -49,8 +69,10 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
           const packet = JSON.parse(event.data) as { type?: string; id?: string; name?: string }
           if (packet.type === 'photo-start' && packet.id) incoming = { id: packet.id, name: packet.name || 'GUEST', chunks: [] }
           if (packet.type === 'photo-end' && incoming && packet.id === incoming.id) {
-            const photo: Photo = { id: incoming.id, name: incoming.name, url: URL.createObjectURL(new Blob(incoming.chunks, { type: 'image/jpeg' })) }
+            const blob = new Blob(incoming.chunks, { type: 'image/jpeg' })
+            const photo: Photo = { id: incoming.id, name: incoming.name, blob, url: URL.createObjectURL(blob) }
             setPhotos(old => { const next = [photo, ...old].slice(0, 80); photosRef.current = next; return next })
+            wallChannelRef.current?.postMessage({ type: 'wall-photo', photo: { id: photo.id, name: photo.name, blob: photo.blob } })
             incoming = null
             setStatus('新しい写真が届きました！')
           }
@@ -221,7 +243,7 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
       <button className="text-button" onClick={() => void copyCurrent()}><Copy size={14}/> 接続情報をコピー</button>
       <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}台</div>
       <button className="text-button" onClick={() => void createInvite()}>＋ 別の端末を招待</button>
-      <button className="primary-button local-open-wall" onClick={()=>setWallOpen(true)}><ImageIcon size={17}/> LIVE WALLを開く <span>OPEN GALLERY ↗</span></button>
+      <button className="primary-button local-open-wall" onClick={openLiveWallTab}><ImageIcon size={17}/> LIVE WALLを別タブで開く <span>OPEN NEW TAB ↗</span></button>
       <section className="local-photo-wall"><div className="field-label">LIVE WALL PREVIEW · 届いた写真 {photos.length}枚</div>
         {photos.length ? <div className="local-photo-grid">{photos.map(photo => <figure key={photo.id}><img src={photo.url} alt="受信した写真"/><figcaption>{photo.name}</figcaption></figure>)}</div> : <p>接続したカメラで撮影すると、ここに写真が届きます。</p>}
       </section>
