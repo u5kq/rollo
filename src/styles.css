@@ -250,3 +250,23 @@
 @keyframes film-in-darkroom{0%,100%{background:rgba(217,138,69,.1);border-color:rgba(244,235,221,.2)}50%{background:rgba(217,138,69,.32);border-color:rgba(217,138,69,.6)}}
 @media(max-width:650px){.develop-content{padding:48px 20px 36px}.develop-description{font-size:12px;margin:20px auto 27px}.countdown-block{padding:20px 12px}.develop-progress{margin-top:20px}.develop-filmstrip{gap:5px;margin:34px 0 20px}.develop-filmstrip span{width:21px;height:33px}}
 @media(prefers-reduced-motion:reduce){.develop-emblem,.develop-emblem:after,.develop-filmstrip.developing span{animation:none}.develop-progress-track>span{transition:none}}
+
+
+/* PHASE 16 — THE REVEAL */
+.reveal-heading{position:relative;overflow:hidden;padding-top:62px;padding-bottom:44px;background:radial-gradient(ellipse at 50% 12%,rgba(217,138,69,.17),transparent 62%)}
+.reveal-seal{width:68px;height:68px;margin:0 auto 27px;border:1px solid rgba(217,138,69,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#D98A45;animation:reveal-seal-in .8s cubic-bezier(.2,.8,.2,1) both}
+.reveal-seal span{font-family:'DM Mono',monospace;font-size:6px;letter-spacing:.2em}
+.reveal-heading>.eyebrow{display:block;text-align:center;font-size:8px;letter-spacing:.14em;animation:reveal-copy-in .7s .12s both}
+.reveal-heading h1{animation:reveal-copy-in .85s .2s both}
+.reveal-subtitle{margin:22px 0 0!important;color:#D7B99A!important;font-size:12px!important;line-height:1.9}
+.reveal-subtitle span{font-size:10px;color:#B8A99B}
+.reveal-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:9px 20px;margin-top:27px;padding-top:14px;border-top:1px solid rgba(244,235,221,.15);font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.12em;color:#B8A99B}
+.reveal-grid .album-photo{opacity:0;animation:reveal-photo-in .65s cubic-bezier(.2,.8,.2,1) forwards}
+.reveal-grid .album-photo img{box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.reveal-grid .album-photo:hover img{transform:translateY(-2px)}
+.reveal-grid .album-photo img{transition:transform .25s,opacity .2s}
+@keyframes reveal-seal-in{from{opacity:0;transform:scale(.72) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes reveal-copy-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes reveal-photo-in{from{opacity:0;transform:translateY(16px) scale(.985);filter:brightness(.7)}to{opacity:1;transform:translateY(0) scale(1);filter:brightness(1)}}
+@media(max-width:650px){.reveal-heading{padding-top:44px;padding-bottom:32px}.reveal-seal{width:58px;height:58px;margin-bottom:22px}.reveal-meta{font-size:6px;gap:8px 12px}.reveal-subtitle{font-size:11px!important}}
+@media(prefers-reduced-motion:reduce){.reveal-seal,.reveal-heading>.eyebrow,.reveal-heading h1{animation:none}.reveal-grid .album-photo{opacity:1;animation:none}}
