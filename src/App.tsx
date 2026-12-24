@@ -42,6 +42,7 @@ function App() {
   const [challenge, setChallenge] = useState(false)
   const [challengeSharedThemes, setChallengeSharedThemes] = useState<string[]>([])
   const [challengePersonalThemes, setChallengePersonalThemes] = useState<string[]>(['', '', ''])
+  const [challengeMainIndex, setChallengeMainIndex] = useState(0)
   const [liveWall, setLiveWall] = useState(false)
   const [saved, setSaved] = useState(false)
   const [activeCamera, setActiveCamera] = useState<CameraRecord | null>(null)
@@ -409,6 +410,10 @@ function App() {
   }
 
   if (activeCamera) {
+    const personalThemes = (activeCamera.challengePersonalThemes ?? []).filter((theme) => theme.trim()).slice(0, 3)
+    const sharedThemeLabels = (activeCamera.challengeSharedThemes ?? []).map((id) => challengeThemeLibrary.find((theme) => theme.id === id)?.label ?? id)
+    const currentMainTheme = personalThemes.length ? personalThemes[challengeMainIndex % personalThemes.length] : ''
+    const secondaryThemes = personalThemes.filter((_, index) => index !== (challengeMainIndex % Math.max(personalThemes.length, 1)))
     const isFull = frameCount >= activeCamera.frameLimit
     const isDeveloping = Boolean(activeCamera.developStartedAt && !activeCamera.developedAt)
     if (activeCamera.developedAt) {
@@ -466,7 +471,15 @@ function App() {
           <div className="frame-counter-strip">{Array.from({length: Math.min(activeCamera.frameLimit, 24)}, (_, i) => <span key={i} className={i < frameCount ? 'frame-dot used' : 'frame-dot'} />)}</div>
         </div>
         <div className="shoot-controls">
-          <div className="shoot-filter-row"><span className="field-label">FILM LOOK</span><div className="shoot-filters">{filters.map((item) => <button key={item.id} className={selectedFilter === item.id ? 'shoot-filter selected' : 'shoot-filter'} onClick={() => setSelectedFilter(item.id)}>{item.label}</button>)}</div></div>
+          {activeCamera.challengeEnabled && (personalThemes.length > 0 || sharedThemeLabels.length > 0) && <section className="shoot-challenge" aria-label="撮影テーマ / Photo challenge">
+            <div className="shoot-challenge-heading"><span>PHOTO CHALLENGE</span><span>撮影テーマ</span></div>
+            {currentMainTheme ? <button type="button" className="challenge-main-theme" onClick={() => setChallengeMainIndex((index) => personalThemes.length ? (index + 1) % personalThemes.length : 0)} aria-label="次のメインテーマ / Next main theme">
+              <small>YOUR THEME · あなたのテーマ</small><strong>{currentMainTheme}</strong>{personalThemes.length > 1 && <span>タップして切替 · TAP TO SWITCH ↻</span>}
+            </button> : sharedThemeLabels.length > 0 && <div className="challenge-main-theme challenge-shared-main"><small>START WITH · 共通テーマから選ぼう</small><strong>{sharedThemeLabels[0]}</strong></div>}
+            {secondaryThemes.length > 0 && <div className="challenge-secondary-themes">{secondaryThemes.map((theme) => <span key={theme}>{theme}</span>)}</div>}
+            {sharedThemeLabels.length > 0 && <div className="challenge-shared-themes"><span>SHARED THEMES · みんなのテーマ</span><div>{sharedThemeLabels.map((theme) => <small key={theme}>{theme}</small>)}</div></div>}
+          </section>}
+          <div className="shoot-filter-row"><span className="field-label">FILM LOOK · フィルムの色</span><div className="shoot-filters">{filters.map((item) => <button key={item.id} className={selectedFilter === item.id ? 'shoot-filter selected' : 'shoot-filter'} onClick={() => setSelectedFilter(item.id)}>{item.label}</button>)}</div></div>
           {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
           <div className="shutter-area">
             <span className="remaining-label">{isFull ? 'ROLL COMPLETE' : `${activeCamera.frameLimit - frameCount} FRAMES LEFT`}</span>
