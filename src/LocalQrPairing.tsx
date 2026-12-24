@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, CheckCircle2, Copy, QrCode, ScanLine, Send, X } from 'lucide-react'
+import { ArrowLeft, Camera, CheckCircle2, Copy, Grid3X3, Image as ImageIcon, QrCode, ScanLine, Send, X } from 'lucide-react'
 import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import { acceptGuestResponse, createGuestResponse, createHostInvite, type GuestResponse, type HostInvite } from './localQrWebRtc'
 
-type Props = { onClose: () => void }
+type Props = { onClose: () => void; visible: boolean }
 type Photo = { id: string; url: string; name: string }
 
-export default function LocalQrPairing({ onClose }: Props) {
+export default function LocalQrPairing({ onClose, visible }: Props) {
   const [mode, setMode] = useState<'choose'|'host'|'guest'>('choose')
   const [invite, setInvite] = useState<HostInvite|null>(null)
   const [inviteImage, setInviteImage] = useState('')
@@ -21,6 +21,9 @@ export default function LocalQrPairing({ onClose }: Props) {
   const [cameraReady, setCameraReady] = useState(false)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [sent, setSent] = useState(0)
+  const [wallOpen, setWallOpen] = useState(false)
+  const [wallLayout, setWallLayout] = useState<'collage'|'grid'|'film'>('collage')
+  const photosRef = useRef<Photo[]>([])
   const videoRef = useRef<HTMLVideoElement>(null)
   const scanVideoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -47,7 +50,7 @@ export default function LocalQrPairing({ onClose }: Props) {
           if (packet.type === 'photo-start' && packet.id) incoming = { id: packet.id, name: packet.name || 'GUEST', chunks: [] }
           if (packet.type === 'photo-end' && incoming && packet.id === incoming.id) {
             const photo: Photo = { id: incoming.id, name: incoming.name, url: URL.createObjectURL(new Blob(incoming.chunks, { type: 'image/jpeg' })) }
-            setPhotos(old => [photo, ...old].slice(0, 80))
+            setPhotos(old => { const next = [photo, ...old].slice(0, 80); photosRef.current = next; return next })
             incoming = null
             setStatus('新しい写真が届きました！')
           }
@@ -175,13 +178,32 @@ export default function LocalQrPairing({ onClose }: Props) {
     scanStreamRef.current?.getTracks().forEach(track => track.stop())
     streamRef.current?.getTracks().forEach(track => track.stop())
     peersRef.current.forEach(peer => peer.close())
-    photos.forEach(photo => URL.revokeObjectURL(photo.url))
+    photosRef.current.forEach(photo => URL.revokeObjectURL(photo.url))
   }, [])
 
-  return <main className="local-pairing">
+  if (!visible) return null
+
+  return <main className={`local-pairing${wallOpen ? ' local-pairing-wall-open' : ''}`}>
+    {wallOpen ? <>
+      <header className="local-pairing-head local-wall-head">
+        <button className="shoot-back" onClick={() => setWallOpen(false)} aria-label="カメラ画面へ戻る"><ArrowLeft size={18}/></button>
+        <div><span className="field-label">ROLLO · INSTANT GALLERY</span><h2>LIVE WALL</h2></div>
+        <span className="local-only-pill">{photos.length} FRAMES</span>
+      </header>
+      <section className={`local-live-wall local-wall-${wallLayout}`}>
+        <div className="local-wall-title"><span className="field-label">DEVELOPED MOMENTS</span><h1>Every frame<br/><em>has a story.</em></h1><p>みんなの「今」が、ここに集まる。</p></div>
+        <div className="local-wall-toolbar">
+          <span>{photos.length.toString().padStart(2,'0')} PHOTOS</span>
+          <div><button className={wallLayout==='collage'?'active':''} onClick={()=>setWallLayout('collage')} aria-label="コラージュ"><ImageIcon size={16}/></button><button className={wallLayout==='grid'?'active':''} onClick={()=>setWallLayout('grid')} aria-label="グリッド"><Grid3X3 size={16}/></button><button className={wallLayout==='film'?'active':''} onClick={()=>setWallLayout('film')} aria-label="フィルム"><Camera size={16}/></button></div>
+        </div>
+        {photos.length ? <div className="local-wall-frames">{photos.map((photo,index)=><figure key={photo.id} className={`local-instant-photo local-instant-${index%5}`}><img src={photo.url} alt="ROLLOで届いた写真"/><figcaption><strong>{photo.name}</strong><span>ROLLO · FRAME {String(photos.length-index).padStart(2,'0')}</span></figcaption></figure>)}</div> : <div className="local-wall-empty"><img src="/rollo/illustrations/camera-mascot.svg" alt=""/><h2>Waiting for memories.</h2><p>カメラから写真が届くと、ここに現像されます。</p></div>}
+      </section>
+      <p className="local-wall-live-status"><span/> LIVE · 同じWi-Fiで写真を受信中</p>
+    </> : <>
+    <header className="local-pairing-head">
     <header className="local-pairing-head">
       <button className="shoot-back" onClick={onClose} aria-label="閉じる"><X size={18}/></button>
-      <div><span className="field-label">ROLLO · LOCAL LINK</span><h2>Wi-Fiでつながる</h2></div>
+      <div><span className="field-label">ROLLO · LOCAL LINK</span><h2>Wi-Fiでつながる</h2><small className="local-link-persist">接続はこの画面を閉じても続きます</small></div>
       <span className="local-only-pill">NO CLOUD</span>
     </header>
 
@@ -200,7 +222,8 @@ export default function LocalQrPairing({ onClose }: Props) {
       <button className="text-button" onClick={() => void copyCurrent()}><Copy size={14}/> 接続情報をコピー</button>
       <div className="local-pairing-status"><CheckCircle2 size={16}/> 接続済み {connectedCount}台</div>
       <button className="text-button" onClick={() => void createInvite()}>＋ 別の端末を招待</button>
-      <section className="local-photo-wall"><div className="field-label">LIVE WALL · 届いた写真 {photos.length}枚</div>
+      <button className="primary-button local-open-wall" onClick={()=>setWallOpen(true)}><ImageIcon size={17}/> LIVE WALLを開く <span>OPEN GALLERY ↗</span></button>
+      <section className="local-photo-wall"><div className="field-label">LIVE WALL PREVIEW · 届いた写真 {photos.length}枚</div>
         {photos.length ? <div className="local-photo-grid">{photos.map(photo => <figure key={photo.id}><img src={photo.url} alt="受信した写真"/><figcaption>{photo.name}</figcaption></figure>)}</div> : <p>接続したカメラで撮影すると、ここに写真が届きます。</p>}
       </section>
     </div>}
@@ -214,10 +237,15 @@ export default function LocalQrPairing({ onClose }: Props) {
         <button className="text-button" onClick={() => void copyCurrent()}><Copy size={14}/> 応答情報をコピー</button>
       </> : <>
         <h3>接続できました！</h3>
-        <video ref={videoRef} className="guest-camera-preview" autoPlay playsInline muted/>
-        <button className="primary-button" onClick={() => void openCamera()}><Camera size={16}/> カメラを開く</button>
-        <button className="primary-button guest-capture-button" disabled={!cameraReady} onClick={() => void captureAndSend()}><Send size={16}/> 撮影して表示画面へ送る</button>
-        <p>送信した写真：{sent}枚</p>
+        <div className="rollo-digital-camera">
+          <div className="rollo-camera-topline"><span>ROLLO · DIGITAL FILM</span><span className="rollo-camera-rec"><i/> REC READY</span></div>
+          <div className="rollo-camera-screen"><video ref={videoRef} className="guest-camera-preview" autoPlay playsInline muted/><span className="camera-screen-corner tl"/><span className="camera-screen-corner tr"/><span className="camera-screen-corner bl"/><span className="camera-screen-corner br"/><span className="camera-screen-label">LIVE VIEW</span><span className="camera-screen-count">{String(24-sent).padStart(2,'0')} <small>FRAMES</small></span></div>
+          <div className="rollo-camera-controls"><span>ISO AUTO<br/><b>1/125</b></span><span>FLASH<br/><b>AUTO</b></span><span>FILM<br/><b>COLOR 400</b></span></div>
+          <button className="rollo-camera-open" onClick={() => void openCamera()}><Camera size={16}/> {cameraReady?'カメラを再起動':'カメラを起動'}</button>
+          <button className="rollo-shutter-button" disabled={!cameraReady} onClick={() => void captureAndSend()} aria-label="撮影して送信"><span/></button>
+          <div className="rollo-camera-bottom"><span>ROLLO INSTANT CAMERA</span><span>SENT {String(sent).padStart(2,'0')}</span></div>
+        </div>
+        <p>シャッターを押すと、表示画面へ写真が届きます。</p>
       </>}
     </div>}
 
@@ -229,5 +257,6 @@ export default function LocalQrPairing({ onClose }: Props) {
     {error && <p className="local-pairing-error" role="alert">{error}</p>}
     <p className="local-pairing-foot" role="status">{status}</p>
     <p className="local-pairing-footnote">写真は接続した端末間で直接送信します。クラウド・外部中継は使用しません。Wi-Fi側で端末間通信が禁止されている場合は接続できません。</p>
+    </>}
   </main>
 }
