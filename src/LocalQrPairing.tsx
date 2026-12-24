@@ -4,10 +4,10 @@ import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import { acceptGuestResponse, createGuestResponse, createHostInvite, type GuestResponse, type HostInvite } from './localQrWebRtc'
 
-type Props = { onClose: () => void; visible: boolean }
+type Props = { onClose: () => void; visible: boolean; inline?: boolean; onPhotoReceived?: (photo: { id: string; name: string; blob: Blob }) => void }
 type Photo = { id: string; url: string; name: string; blob: Blob }
 
-export default function LocalQrPairing({ onClose, visible }: Props) {
+export default function LocalQrPairing({ onClose, visible, inline = false, onPhotoReceived }: Props) {
   const [mode, setMode] = useState<'choose'|'host'|'guest'>('choose')
   const [invite, setInvite] = useState<HostInvite|null>(null)
   const [inviteImage, setInviteImage] = useState('')
@@ -74,6 +74,7 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
             const photo: Photo = { id: incoming.id, name: incoming.name, blob, url: URL.createObjectURL(blob) }
             setPhotos(old => { const next = [photo, ...old].slice(0, 80); photosRef.current = next; return next })
             wallChannelRef.current?.postMessage({ type: 'wall-photo', photo: { id: photo.id, name: photo.name, blob: photo.blob } })
+            onPhotoReceived?.({ id: photo.id, name: photo.name, blob: photo.blob })
             incoming = null
             setStatus('新しい写真が届きました！')
           }
@@ -204,7 +205,20 @@ export default function LocalQrPairing({ onClose, visible }: Props) {
     photosRef.current.forEach(photo => URL.revokeObjectURL(photo.url))
   }, [])
 
+  useEffect(() => {
+    if (inline && visible && mode === 'choose') void createInvite()
+  }, [inline, visible, mode])
+
   if (!visible) return null
+
+  if (inline) return <section className="wall-connect-panel">
+    <div className="wall-connect-heading"><div><span className="field-label">LOCAL CONNECTION · NO CLOUD</span><h2>端末をつなぐ</h2><p>同じWi-Fiの端末でQRを読み取ってください。</p></div><span className="local-only-pill">{connectedCount} CONNECTED</span></div>
+    <div className="wall-connect-body">
+      <div className="wall-connect-qr-wrap">{inviteImage ? <img className="local-pairing-qr" src={inviteImage} alt="接続用QRコード"/> : <div className="wall-qr-loading">QRを準備中…</div>}<span>① 相手がこのQRを読み取る</span></div>
+      <div className="wall-connect-actions"><button className="primary-button" onClick={() => void startScan('answer')}><Camera size={16}/> ② 相手の応答QRを読み取る</button><button className="secondary-button" onClick={() => void createInvite()}><QrCode size={16}/> QRを更新</button><p className="wall-connect-status"><CheckCircle2 size={15}/> {status}</p>{error && <p className="local-pairing-error" role="alert">{error}</p>}</div>
+    </div>
+    {scanTarget && <div className="wall-inline-scanner"><div className="wall-inline-scanner-copy"><strong>応答QRをスキャン中</strong><button className="text-button" onClick={stopScan}>停止</button></div><video ref={scanVideoRef} playsInline muted/><canvas ref={canvasRef} hidden/><p>相手の応答QRをカメラに映してください。</p></div>}
+  </section>
 
   return <main className={`local-pairing${wallOpen ? ' local-pairing-wall-open' : ''}`}>
     {wallOpen ? <>
