@@ -450,7 +450,7 @@ function App() {
         <header className="shoot-topbar"><button className="shoot-back" onClick={() => setActiveCamera(null)} aria-label="Back"><ArrowLeft size={19} /></button><div><span className="shoot-camera-name">{activeCamera.name}</span><span className="shoot-subtitle">ROLLO · THE DARKROOM</span></div><span className="shoot-counter">{frameCount}<i> / {activeCamera.frameLimit}</i></span></header>
         <section className="develop-content"><div className="develop-emblem"><Film size={42} strokeWidth={1.1} /></div><span className="eyebrow">{isDeveloping ? 'YOUR FILM IS DEVELOPING' : 'THE ROLL IS COMPLETE'}</span><h1>{isDeveloping ? <>Good things<br /><em>take time.</em></> : <>A little wait.<br /><em>A lot to remember.</em></>}</h1>
           <p className="develop-description">{isDeveloping ? 'Your photographs are tucked away in the darkroom. Come back when the timer reaches zero.' : 'Every frame is safely tucked away. Start developing when you are ready to see them.'}</p>
-          {isDeveloping ? <div className="countdown-block"><span>TIME REMAINING</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div> : <button className="primary-button develop-button" onClick={beginDeveloping}>Start developing <ArrowRight size={16} /></button>}
+          {isDeveloping ? <div className="countdown-block"><span>TIME REMAINING</span><strong>{formatRemaining(developRemaining)}</strong><small>{developDuration} DEVELOPMENT · EST. {new Date(developEndsAt ?? Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div> : <button className="primary-button develop-button" onClick={beginDeveloping} >現像を開始 · START DEVELOPING <ArrowRight size={16} /></button>}
           <div className="develop-filmstrip">{Array.from({ length: Math.min(frameCount, 12) }, (_, i) => <span key={i} />)}</div><p className="develop-lock-note"><Clock3 size={13} /> Photos stay hidden until development is complete.</p>
         </section>
       </main>
@@ -464,9 +464,9 @@ function App() {
         </header>
         <div className="viewfinder-wrap">
           {stream ? <video ref={videoRef} className="viewfinder-video" autoPlay muted playsInline /> : (
-            <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE</p><button className="primary-button" onClick={startCamera}>Start camera <ArrowRight size={15} /></button></div>
+            <div className="viewfinder-placeholder"><div className="viewfinder-mark"><Aperture size={42} strokeWidth={1} /></div><p>READY WHEN YOU ARE · 撮影の準備</p><button className="primary-button" onClick={startCamera}>カメラを起動 · START CAMERA <ArrowRight size={15} /></button></div>
           )}
-          {stream && <div className="viewfinder-overlay"><span>● REC READY</span><span>35 MM</span><span className="focus-corners">＋</span></div>}
+          {stream && <div className="viewfinder-overlay"><span>● REC READY · 撮影可能</span><span>35 MM</span><span className="focus-corners">＋</span></div>}
           {captureFlash && <div className="capture-flash" />}
           <div className="frame-counter-strip">{Array.from({length: Math.min(activeCamera.frameLimit, 24)}, (_, i) => <span key={i} className={i < frameCount ? 'frame-dot used' : 'frame-dot'} />)}</div>
         </div>
@@ -479,15 +479,15 @@ function App() {
             {secondaryThemes.length > 0 && <div className="challenge-secondary-themes">{secondaryThemes.map((theme) => <span key={theme}>{theme}</span>)}</div>}
             {sharedThemeLabels.length > 0 && <div className="challenge-shared-themes"><span>SHARED THEMES · みんなのテーマ</span><div>{sharedThemeLabels.map((theme) => <small key={theme}>{theme}</small>)}</div></div>}
           </section>}
-          <div className="shoot-filter-row"><span className="field-label">FILM LOOK · フィルムの色</span><div className="shoot-filters">{filters.map((item) => <button key={item.id} className={selectedFilter === item.id ? 'shoot-filter selected' : 'shoot-filter'} onClick={() => setSelectedFilter(item.id)}>{item.label}</button>)}</div></div>
+          <div className="shoot-filter-row"><span className="field-label">FILM LOOK · フィルター</span><div className="shoot-filters">{filters.map((item) => <button key={item.id} className={selectedFilter === item.id ? 'shoot-filter selected' : 'shoot-filter'} onClick={() => setSelectedFilter(item.id)}>{item.label}</button>)}</div></div>
           {cameraError && <p className="camera-error" role="alert">{cameraError}</p>}
           <div className="shutter-area">
-            <span className="remaining-label">{isFull ? 'ROLL COMPLETE' : `${activeCamera.frameLimit - frameCount} FRAMES LEFT`}</span>
-            <button className={isFull ? 'shutter-button disabled' : 'shutter-button'} onClick={capturePhoto} disabled={!stream || isFull || capturing} aria-label="Take photo"><span /></button>
-            <span className="shutter-hint">{isFull ? 'Ready for development' : 'TAP TO CAPTURE'}</span>
+            <span className="remaining-label">{isFull ? 'ROLL COMPLETE · 撮影終了' : `残り ${activeCamera.frameLimit - frameCount} 枚 · FRAMES LEFT`}</span>
+            <button className={isFull ? 'shutter-button disabled' : 'shutter-button'} onClick={capturePhoto} disabled={!stream || isFull || capturing} aria-label="撮影する / Take photo"><span /></button>
+            <span className="shutter-hint">{isFull ? '現像の準備ができました · READY TO DEVELOP' : 'タップして撮影 · TAP TO CAPTURE'}</span>
           </div>
           {isFull && <button className="primary-button develop-button" onClick={beginDeveloping}>Start developing <ArrowRight size={16} /></button>}
-          <p className="no-preview-note"><Film size={13} /> 撮影後、現像が完了するまで写真は確認できません。</p>
+          <p className="no-preview-note"><Film size={13} /> 写真は現像後に確認できます。 · PHOTOS STAY HIDDEN UNTIL DEVELOPED.</p>
         </div>
       </main>
     )
